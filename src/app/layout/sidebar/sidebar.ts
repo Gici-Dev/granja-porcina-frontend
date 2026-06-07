@@ -3,7 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   LucideAngularModule, LucideIconData,
   Home, CheckSquare, Heart, Baby, Package, Wheat,
-  Stethoscope, DollarSign, BarChart3, Settings, ChevronDown,
+  Stethoscope, DollarSign, Settings, ChevronDown,
 } from 'lucide-angular';
 
 import { AuthService } from '../../core/services/auth.service';
@@ -104,14 +104,6 @@ export class Sidebar {
         { name: 'Clientes', path: '/ventas/clientes', icon: DollarSign, adminOnly: true },
         { name: 'Ventas', path: '/ventas/ventas', icon: DollarSign, adminOnly: true },
         { name: 'Liquidación', path: '/ventas/liquidacion', icon: DollarSign, adminOnly: true },
-      ],
-    },
-    {
-      name: 'Reportes', path: '/reportes', icon: BarChart3, adminOnly: true,
-      children: [
-        { name: 'Fertilidad', path: '/reportes/fertilidad', icon: BarChart3, adminOnly: true },
-        { name: 'Maternidad', path: '/reportes/maternidad', icon: BarChart3, adminOnly: true },
-        { name: 'Conversión', path: '/reportes/conversion', icon: BarChart3, adminOnly: true },
       ],
     },
     {

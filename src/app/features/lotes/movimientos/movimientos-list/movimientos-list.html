@@ -1,0 +1,74 @@
+<div class="page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Movimientos entre corrales</h1>
+      <p class="text-sm text-gray-600">Registro de traslados de animales dentro de la granja</p>
+    </div>
+    <button mat-flat-button class="btn-primary" (click)="abrirCrear()">
+      <mat-icon>add</mat-icon>
+      Registrar movimiento
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4">
+    <mat-form-field appearance="outline" class="w-full md:w-80">
+      <mat-label>Filtrar por lote</mat-label>
+      <mat-select [formControl]="loteCtrl">
+        <mat-option value="">Todos los lotes</mat-option>
+        @for (l of lotes(); track l.id_lote) {
+          <mat-option [value]="l.id_lote">{{ l.codigo }} — {{ l.tipo }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (items().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">compare_arrows</mat-icon>
+        <p class="mt-4">No hay movimientos registrados</p>
+        <button mat-flat-button class="btn-primary mt-4" (click)="abrirCrear()">Registrar el primero</button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items()" class="w-full">
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Fecha</th>
+          <td mat-cell *matCellDef="let m">{{ m.fecha | date:'dd/MM/yyyy' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="lote">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Lote</th>
+          <td mat-cell *matCellDef="let m">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">{{ loteCodigo(m) }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="corral_origen">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Origen</th>
+          <td mat-cell *matCellDef="let m" class="text-gray-700">
+            {{ m.corral_origen ?? 'Sin definir' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="corral_destino">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Destino</th>
+          <td mat-cell *matCellDef="let m">
+            <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-medium flex items-center gap-1 w-fit">
+              <mat-icon class="text-base">arrow_forward</mat-icon>
+              Corral {{ m.corral_destino }}
+            </span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="n_animales">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Animales</th>
+          <td mat-cell *matCellDef="let m" class="text-right font-medium">{{ m.n_animales }}</td>
+        </ng-container>
+        <ng-container matColumnDef="motivo">
+          <th mat-header-cell *matHeaderCellDef>Motivo</th>
+          <td mat-cell *matCellDef="let m" class="text-gray-700 text-sm">{{ m.motivo ?? '—' }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

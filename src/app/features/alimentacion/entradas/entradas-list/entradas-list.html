@@ -1,0 +1,71 @@
+<div class="page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Compras / Entradas de Alimento</h1>
+      <p class="text-sm text-gray-600">Registro de compras al proveedor — al guardar suma al inventario</p>
+    </div>
+    <button mat-flat-button class="btn-primary" (click)="abrirCrear()">
+      <mat-icon>add</mat-icon>
+      Registrar entrada
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (items().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">local_shipping</mat-icon>
+        <p class="mt-4">No hay entradas registradas</p>
+        <button mat-flat-button class="btn-primary mt-4" (click)="abrirCrear()">Registrar la primera</button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items()" class="w-full">
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Fecha</th>
+          <td mat-cell *matCellDef="let e">{{ e.fecha | date:'dd/MM/yyyy' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef class="w-44">Tipo de alimento</th>
+          <td mat-cell *matCellDef="let e">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">
+              {{ e.tipo_alimento_codigo ?? e.tipo_alimento }}
+            </span>
+            <span class="text-gray-600 text-sm ml-1">{{ e.tipo_alimento_nombre }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="proveedor">
+          <th mat-header-cell *matHeaderCellDef>Proveedor</th>
+          <td mat-cell *matCellDef="let e">{{ e.proveedor }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="factura">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Factura</th>
+          <td mat-cell *matCellDef="let e" class="text-gray-600 text-sm">{{ e.numero_factura ?? '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="cantidad">
+          <th mat-header-cell *matHeaderCellDef class="w-28 text-right">Cantidad</th>
+          <td mat-cell *matCellDef="let e" class="text-right font-medium">{{ e.cantidad_kg }} kg</td>
+        </ng-container>
+
+        <ng-container matColumnDef="costo_unit">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Costo unit.</th>
+          <td mat-cell *matCellDef="let e" class="text-right text-gray-700">{{ formatoCRC(e.costo_unitario_kg) }}/kg</td>
+        </ng-container>
+
+        <ng-container matColumnDef="costo_total">
+          <th mat-header-cell *matHeaderCellDef class="w-36 text-right">Costo total</th>
+          <td mat-cell *matCellDef="let e" class="text-right font-medium text-[#2E7D32]">
+            {{ formatoCRC(e.costo_total_crc) }}
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

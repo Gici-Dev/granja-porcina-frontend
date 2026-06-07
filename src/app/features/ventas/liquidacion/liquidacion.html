@@ -1,0 +1,88 @@
+<div class="page p-6">
+  <div class="mb-6">
+    <h1 class="text-2xl text-[#2E7D32] font-medium">Liquidación financiera</h1>
+    <p class="text-sm text-gray-600">Costos vs ingresos = utilidad bruta por lote</p>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-4 mb-6">
+    <mat-form-field appearance="outline" class="w-full md:w-96">
+      <mat-label>Selecciona un lote</mat-label>
+      <mat-select [formControl]="loteCtrl">
+        @for (l of lotes(); track l.id_lote) {
+          <mat-option [value]="l.id_lote">{{ l.codigo }} — {{ l.tipo }} ({{ l.estado }})</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (loading()) {
+    <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else if (data(); as d) {
+    <div class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
+      <h2 class="text-lg text-gray-900 mb-4">Lote {{ d.lote_codigo }}</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div class="bg-amber-50 border border-amber-200 rounded p-4">
+          <p class="text-xs text-amber-700 uppercase mb-2">Costos</p>
+          <div class="space-y-1 text-sm">
+            <div class="flex justify-between"><span>Alimentación:</span><span class="font-medium">{{ formatoCRC(d.costo_total_alimentacion) }}</span></div>
+            <div class="flex justify-between"><span>Sanidad:</span><span class="font-medium">{{ formatoCRC(d.costo_total_sanidad) }}</span></div>
+            <div class="flex justify-between pt-2 border-t border-amber-300"><span class="font-medium">TOTAL:</span><span class="font-bold text-amber-900">{{ formatoCRC(d.costo_total) }}</span></div>
+          </div>
+        </div>
+        <div class="bg-green-50 border border-green-200 rounded p-4">
+          <p class="text-xs text-green-700 uppercase mb-2">Ingresos por ventas</p>
+          <p class="text-3xl font-bold text-green-900">{{ formatoCRC(d.ingreso_total_ventas) }}</p>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-[#2E7D32] to-[#5D4037] text-white rounded-lg p-6 text-center">
+        <p class="text-sm opacity-90 uppercase">Utilidad bruta</p>
+        <p class="text-5xl font-bold mt-2" [class]="utilidadColor()">{{ formatoCRC(d.utilidad_bruta) }}</p>
+        @if (d.margen_pct != null) {
+          <p class="text-sm opacity-90 mt-2">Margen: <strong>{{ d.margen_pct }}%</strong></p>
+        }
+      </div>
+    </div>
+
+    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div class="p-4 bg-gray-50 border-b border-gray-200">
+        <h2 class="text-gray-900 font-medium">Detalle de ventas del lote</h2>
+      </div>
+      @if (d.detalle_ventas.length === 0) {
+        <p class="text-center text-gray-500 p-8">Sin ventas registradas para este lote</p>
+      } @else {
+        <table mat-table [dataSource]="d.detalle_ventas" class="w-full">
+          <ng-container matColumnDef="fecha">
+            <th mat-header-cell *matHeaderCellDef class="w-32">Fecha</th>
+            <td mat-cell *matCellDef="let r">{{ r.fecha | date:'dd/MM/yyyy' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="folio">
+            <th mat-header-cell *matHeaderCellDef class="w-36">Folio</th>
+            <td mat-cell *matCellDef="let r">
+              <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">{{ r.folio }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="cliente">
+            <th mat-header-cell *matHeaderCellDef>Cliente</th>
+            <td mat-cell *matCellDef="let r">{{ r.cliente }}</td>
+          </ng-container>
+          <ng-container matColumnDef="animales">
+            <th mat-header-cell *matHeaderCellDef class="w-28 text-right">Animales</th>
+            <td mat-cell *matCellDef="let r" class="text-right">{{ r.n_animales }}</td>
+          </ng-container>
+          <ng-container matColumnDef="peso">
+            <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Peso (kg)</th>
+            <td mat-cell *matCellDef="let r" class="text-right">{{ r.peso_kg }}</td>
+          </ng-container>
+          <ng-container matColumnDef="subtotal">
+            <th mat-header-cell *matHeaderCellDef class="w-36 text-right">Subtotal</th>
+            <td mat-cell *matCellDef="let r" class="text-right font-bold text-[#2E7D32]">{{ formatoCRC(r.subtotal_crc) }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+        </table>
+      }
+    </div>
+  }
+</div>

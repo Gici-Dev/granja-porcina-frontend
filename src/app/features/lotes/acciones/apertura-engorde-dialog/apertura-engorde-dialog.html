@@ -1,0 +1,54 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">Abrir lote de engorde desde {{ data.lote.codigo }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <div class="bg-purple-50 border border-purple-200 rounded p-3 text-sm text-purple-900">
+      ℹ Crea un nuevo lote ENGORDE a partir del actual lote de desarrollo.
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Código nuevo lote</mat-label>
+        <input matInput formControlName="codigo" maxlength="30" required placeholder="ENG-2026-001" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Corral destino</mat-label>
+        <input matInput type="number" min="1" formControlName="corral_destino" required />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Fecha ingreso</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="fecha_ingreso" required />
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Animales</mat-label>
+        <input matInput type="number" min="1" formControlName="n_animales" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Peso promedio entrada (kg)</mat-label>
+        <input matInput type="number" step="0.01" min="0" formControlName="peso_promedio_entrada_kg" required />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Observaciones</mat-label>
+      <textarea matInput formControlName="observaciones" rows="2"></textarea>
+    </mat-form-field>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">{{ serverError() }}</div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+      @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else { Abrir engorde }
+    </button>
+  </mat-dialog-actions>
+</form>

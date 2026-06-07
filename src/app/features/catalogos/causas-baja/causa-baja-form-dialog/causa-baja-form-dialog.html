@@ -1,0 +1,82 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">
+  {{ esEditar ? 'Editar causa de baja' : 'Nueva causa de baja' }}
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Código</mat-label>
+        <input
+          matInput
+          formControlName="codigo"
+          placeholder="DIARREA, NEUMONIA..."
+          maxlength="40"
+          required
+        />
+        @if (form.controls.codigo.hasError('required') && form.controls.codigo.touched) {
+          <mat-error>Requerido</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Sistema patológico</mat-label>
+        <mat-select formControlName="sistema_patologico" required>
+          @for (op of sistemaOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Descripción</mat-label>
+      <input
+        matInput
+        formControlName="descripcion"
+        placeholder="Descripción clínica corta"
+        maxlength="150"
+        required
+      />
+      @if (form.controls.descripcion.hasError('required') && form.controls.descripcion.touched) {
+        <mat-error>La descripción es requerida</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="space-y-2">
+      <mat-checkbox formControlName="es_zoonosis">
+        Es zoonosis (transmisible a humanos)
+      </mat-checkbox>
+      <mat-checkbox formControlName="requiere_validacion">
+        Requiere validación de veterinario
+      </mat-checkbox>
+      <mat-checkbox formControlName="activa">
+        Activa (aparece en formularios)
+      </mat-checkbox>
+    </div>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">
+        {{ serverError() }}
+      </div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">
+      Cancelar
+    </button>
+    <button
+      mat-flat-button
+      type="submit"
+      class="btn-primary"
+      [disabled]="form.invalid || saving()"
+    >
+      @if (saving()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        {{ esEditar ? 'Guardar cambios' : 'Crear causa' }}
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

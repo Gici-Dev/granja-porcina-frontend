@@ -1,0 +1,56 @@
+<div class="page p-6">
+  <div class="mb-6">
+    <h1 class="text-2xl text-[#2E7D32] font-medium">Generar tareas automáticas</h1>
+    <p class="text-sm text-gray-600">Dispara la creación de tareas desde un evento usando los workflows configurados</p>
+  </div>
+
+  <div class="max-w-2xl bg-white rounded-lg border border-gray-200 p-6">
+    <form [formGroup]="form" (ngSubmit)="generar()" class="space-y-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Evento disparador</mat-label>
+        <mat-select formControlName="evento_disparador" required>
+          @for (op of eventoOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Fecha del evento</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="fecha_evento" required />
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <mat-form-field appearance="outline">
+          <mat-label>Entidad origen (opcional)</mat-label>
+          <input matInput formControlName="entidad_origen" placeholder="parto, lote, etc." />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>ID entidad origen</mat-label>
+          <input matInput type="number" formControlName="id_entidad_origen" />
+        </mat-form-field>
+      </div>
+
+      <button mat-flat-button type="submit" class="btn-primary w-full" [disabled]="form.invalid || saving()">
+        @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else {
+          <ng-container>
+            <mat-icon>auto_awesome</mat-icon> Generar tareas
+          </ng-container>
+        }
+      </button>
+    </form>
+  </div>
+
+  @if (tareasGeneradas().length > 0) {
+    <div class="max-w-2xl bg-green-50 border border-green-200 rounded-lg p-4 mt-6">
+      <h3 class="text-green-900 font-medium mb-2">{{ tareasGeneradas().length }} tareas generadas:</h3>
+      <ul class="space-y-1 text-sm text-green-800">
+        @for (t of tareasGeneradas(); track t.id_tarea) {
+          <li>• {{ t.titulo }}</li>
+        }
+      </ul>
+    </div>
+  }
+</div>

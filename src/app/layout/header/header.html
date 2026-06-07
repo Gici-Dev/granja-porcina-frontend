@@ -1,0 +1,51 @@
+<header class="bg-white border-b border-gray-200 sticky top-0 z-40">
+  <div class="flex items-center justify-between px-4 py-3">
+    <div class="flex items-center gap-4">
+      <button
+        type="button"
+        (click)="onToggle()"
+        class="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+      >
+        @if (sidebarOpen) {
+          <lucide-icon [img]="closeIcon" class="w-5 h-5"></lucide-icon>
+        } @else {
+          <lucide-icon [img]="menuIcon" class="w-5 h-5"></lucide-icon>
+        }
+      </button>
+      <div>
+        <h1 class="text-lg text-gray-900">Hermanos Araya S.A.</h1>
+        <p class="text-xs text-gray-500">Granja Porcina - Upala, Costa Rica</p>
+      </div>
+    </div>
+
+    @if (usuario(); as u) {
+      <button mat-button [matMenuTriggerFor]="menu" class="user-button">
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <p class="text-sm text-gray-900">{{ u.nombre }} {{ u.apellidos }}</p>
+            <p class="text-xs text-gray-500">{{ u.rol.nombre }}</p>
+          </div>
+          <div class="bg-[#2E7D32] text-white w-10 h-10 rounded-full flex items-center justify-center font-bold">
+            {{ iniciales() }}
+          </div>
+        </div>
+      </button>
+
+      <mat-menu #menu="matMenu" xPosition="before">
+        <a mat-menu-item routerLink="/perfil">
+          <mat-icon>person</mat-icon>
+          <span>Mi perfil</span>
+        </a>
+        <a mat-menu-item routerLink="/cambiar-password">
+          <mat-icon>lock</mat-icon>
+          <span>Cambiar contraseña</span>
+        </a>
+        <hr class="my-1 border-gray-200" />
+        <button mat-menu-item (click)="onLogout()">
+          <mat-icon class="text-red-600">logout</mat-icon>
+          <span class="text-red-600">Cerrar sesión</span>
+        </button>
+      </mat-menu>
+    }
+  </div>
+</header>

@@ -1,0 +1,51 @@
+<h2 mat-dialog-title class="flex items-center gap-2 text-amber-700">
+  <mat-icon class="text-amber-600">heart_broken</mat-icon>
+  Dar de baja a {{ data.cerda.chapeta }}
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <div class="bg-amber-50 border border-amber-200 rounded p-3 text-sm text-amber-900">
+      Esta acción registra que la cerda dejó de estar productiva (muerte, descarte, etc.).
+      Quedará marcada como <strong>BAJA</strong> y se conservará el historial.
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Causa de baja</mat-label>
+      <mat-select formControlName="id_causa_baja" required>
+        @for (c of causas(); track c.id_causa) {
+          <mat-option [value]="c.id_causa">{{ c.codigo }} — {{ c.descripcion }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.id_causa_baja.hasError('required') && form.controls.id_causa_baja.touched) {
+        <mat-error>Seleccioná una causa del catálogo</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Fecha de baja</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="fecha_baja" required />
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Motivo / detalle (opcional)</mat-label>
+      <textarea matInput formControlName="motivo_baja" rows="3" maxlength="500"
+                placeholder="Detalle clínico, circunstancias, etc."></textarea>
+    </mat-form-field>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">
+        {{ serverError() }}
+      </div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" class="btn-warning" [disabled]="form.invalid || saving()">
+      @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else { Confirmar baja }
+    </button>
+  </mat-dialog-actions>
+</form>

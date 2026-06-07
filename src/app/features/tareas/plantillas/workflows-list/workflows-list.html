@@ -1,0 +1,65 @@
+<div class="page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Workflows de tareas</h1>
+      <p class="text-sm text-gray-600">Plantillas que generan tareas automáticas según eventos (solo ADMIN)</p>
+    </div>
+    <button mat-flat-button class="btn-primary" (click)="abrirCrear()">
+      <mat-icon>add</mat-icon>
+      Nuevo workflow
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (items().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">account_tree</mat-icon>
+        <p class="mt-4">No hay workflows configurados</p>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items()" class="w-full">
+        <ng-container matColumnDef="codigo">
+          <th mat-header-cell *matHeaderCellDef class="w-44">Código</th>
+          <td mat-cell *matCellDef="let w">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">{{ w.codigo }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="evento">
+          <th mat-header-cell *matHeaderCellDef class="w-44">Evento disparador</th>
+          <td mat-cell *matCellDef="let w">
+            <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded text-xs">{{ eventoLabel(w) }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="descripcion">
+          <th mat-header-cell *matHeaderCellDef>Descripción</th>
+          <td mat-cell *matCellDef="let w" class="text-gray-600 text-sm">{{ w.descripcion ?? '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef class="w-24">Estado</th>
+          <td mat-cell *matCellDef="let w">
+            @if (w.activa) {
+              <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Activo</span>
+            } @else {
+              <span class="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs">Inactivo</span>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="w-28 text-right">Acciones</th>
+          <td mat-cell *matCellDef="let w" class="text-right">
+            <button mat-icon-button (click)="abrirEditar(w)" matTooltip="Editar">
+              <mat-icon class="text-gray-600">edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="confirmarEliminar(w)" matTooltip="Eliminar">
+              <mat-icon class="text-red-600">delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

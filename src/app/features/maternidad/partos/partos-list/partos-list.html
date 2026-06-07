@@ -1,0 +1,80 @@
+<div class="page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Partos</h1>
+      <p class="text-sm text-gray-600">Al registrar un parto, el sistema crea la camada y los lechones automáticamente</p>
+    </div>
+    <button mat-flat-button class="btn-primary" (click)="abrirCrear()">
+      <mat-icon>add</mat-icon>
+      Registrar parto
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (items().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">child_care</mat-icon>
+        <p class="mt-4">No hay partos registrados</p>
+        <button mat-flat-button class="btn-primary mt-4" (click)="abrirCrear()">Registrar el primero</button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items()" class="w-full">
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef class="w-44">Fecha inicio</th>
+          <td mat-cell *matCellDef="let p">{{ p.fecha_inicio | date:'short' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="cerda">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Cerda</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">{{ cerdaChapeta(p) }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="vivos">
+          <th mat-header-cell *matHeaderCellDef class="w-24 text-right">Vivos</th>
+          <td mat-cell *matCellDef="let p" class="text-right font-medium text-green-700">{{ p.lechones_nacidos_vivos }}</td>
+        </ng-container>
+        <ng-container matColumnDef="muertos">
+          <th mat-header-cell *matHeaderCellDef class="w-24 text-right">Muertos</th>
+          <td mat-cell *matCellDef="let p" class="text-right text-red-600">{{ p.nacidos_muertos }}</td>
+        </ng-container>
+        <ng-container matColumnDef="momias">
+          <th mat-header-cell *matHeaderCellDef class="w-24 text-right">Momias</th>
+          <td mat-cell *matCellDef="let p" class="text-right text-amber-700">{{ p.momias }}</td>
+        </ng-container>
+        <ng-container matColumnDef="peso_prom">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Peso prom.</th>
+          <td mat-cell *matCellDef="let p" class="text-right text-gray-700">
+            {{ p.peso_promedio_nacer_g ?? '—' }}{{ p.peso_promedio_nacer_g ? ' g' : '' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="alertas">
+          <th mat-header-cell *matHeaderCellDef class="w-44">Alertas</th>
+          <td mat-cell *matCellDef="let p" class="space-x-1">
+            @if (p.distocia) {
+              <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs" matTooltip="Distocia">Distocia</span>
+            }
+            @if (p.alerta_mma) {
+              <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded text-xs" matTooltip="Mastitis-Metritis-Agalactia">MMA</span>
+            }
+            @if (p.requirio_asistencia) {
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">Asistencia</span>
+            }
+            @if (!p.distocia && !p.alerta_mma && !p.requirio_asistencia) {
+              <span class="text-gray-400 text-xs">Normal</span>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="duracion">
+          <th mat-header-cell *matHeaderCellDef class="w-28 text-right">Duración</th>
+          <td mat-cell *matCellDef="let p" class="text-right text-gray-600 text-sm">
+            {{ p.duracion_minutos ?? '—' }}{{ p.duracion_minutos ? ' min' : '' }}
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

@@ -1,0 +1,84 @@
+<div class="page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Sementales</h1>
+      <p class="text-sm text-gray-600">Machos reproductores activos en la granja</p>
+    </div>
+    <button mat-flat-button class="btn-primary" (click)="abrirCrear()">
+      <mat-icon>add</mat-icon>
+      Nuevo semental
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4">
+    <mat-form-field appearance="outline" class="w-full md:w-96">
+      <mat-label>Buscar por chapeta</mat-label>
+      <input matInput [formControl]="searchCtrl" placeholder="SEM-001..." />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (items().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">inbox</mat-icon>
+        <p class="mt-4">No hay sementales registrados</p>
+        <button mat-flat-button class="btn-primary mt-4" (click)="abrirCrear()">Registrar el primero</button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items()" class="w-full">
+        <ng-container matColumnDef="chapeta">
+          <th mat-header-cell *matHeaderCellDef class="w-40">Chapeta</th>
+          <td mat-cell *matCellDef="let s">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">{{ s.chapeta }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="raza">
+          <th mat-header-cell *matHeaderCellDef class="w-40">Raza</th>
+          <td mat-cell *matCellDef="let s" class="text-gray-700">{{ razaNombre(s) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="fecha_nacimiento">
+          <th mat-header-cell *matHeaderCellDef class="w-40">Nacimiento</th>
+          <td mat-cell *matCellDef="let s" class="text-gray-700">
+            {{ s.fecha_nacimiento ? (s.fecha_nacimiento | date:'dd/MM/yyyy') : '—' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="procedencia">
+          <th mat-header-cell *matHeaderCellDef>Procedencia</th>
+          <td mat-cell *matCellDef="let s" class="text-gray-600 text-sm">{{ s.procedencia ?? '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef class="w-28">Estado</th>
+          <td mat-cell *matCellDef="let s">
+            @if (s.activo) {
+              <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Activo</span>
+            } @else {
+              <span class="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs">Inactivo</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Acciones</th>
+          <td mat-cell *matCellDef="let s" class="text-right">
+            <button mat-icon-button (click)="abrirEditar(s)" matTooltip="Editar">
+              <mat-icon class="text-gray-600">edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="confirmarEliminar(s)" matTooltip="Eliminar">
+              <mat-icon class="text-red-600">delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

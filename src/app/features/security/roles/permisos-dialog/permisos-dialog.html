@@ -1,0 +1,52 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">
+  Permisos del rol "{{ data.rol.nombre }}"
+</h2>
+
+<mat-dialog-content class="space-y-4">
+  @if (loading()) {
+    <div class="flex justify-center p-8"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else {
+    <p class="text-sm text-gray-600">
+      Seleccioná los permisos que tendrá este rol.
+      <strong>{{ seleccionados().size }}</strong> permisos seleccionados.
+    </p>
+
+    @for (g of grupos(); track g.modulo) {
+      <div class="bg-gray-50 border border-gray-200 rounded p-3">
+        <div class="flex items-center gap-2 mb-2 pb-2 border-b border-gray-200">
+          <mat-checkbox
+            [checked]="todosModulo(g.modulo)"
+            (change)="toggleModulo(g.modulo, $event.checked)"
+          >
+            <strong class="text-[#2E7D32]">{{ g.modulo }}</strong>
+            <span class="text-xs text-gray-500 ml-2">({{ g.permisos.length }} permisos)</span>
+          </mat-checkbox>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-1 ml-6">
+          @for (p of g.permisos; track p.codigo) {
+            <mat-checkbox
+              [checked]="esta(p)"
+              (change)="toggle(p, $event.checked)"
+            >
+              <span class="text-sm">{{ p.codigo }}</span>
+              @if (p.descripcion) {
+                <span class="text-xs text-gray-500 block">{{ p.descripcion }}</span>
+              }
+            </mat-checkbox>
+          }
+        </div>
+      </div>
+    }
+  }
+
+  @if (serverError()) {
+    <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">{{ serverError() }}</div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false" [disabled]="saving()">Cancelar</button>
+  <button mat-flat-button class="btn-primary" (click)="guardar()" [disabled]="saving() || loading()">
+    @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else { Guardar permisos }
+  </button>
+</mat-dialog-actions>

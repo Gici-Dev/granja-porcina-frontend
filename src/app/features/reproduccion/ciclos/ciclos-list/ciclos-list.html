@@ -1,0 +1,91 @@
+<div class="page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Ciclos reproductivos</h1>
+      <p class="text-sm text-gray-600">Servicios e inseminaciones — la FPP se calcula sola (fecha + 114 días)</p>
+    </div>
+    <button mat-flat-button class="btn-primary" (click)="abrirCrear()">
+      <mat-icon>add</mat-icon>
+      Nuevo ciclo
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4">
+    <mat-form-field appearance="outline" class="w-full md:w-64">
+      <mat-label>Estado</mat-label>
+      <mat-select [formControl]="estadoCtrl">
+        <mat-option value="">Todos</mat-option>
+        @for (op of estadoOpciones; track op.value) {
+          <mat-option [value]="op.value">{{ op.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (items().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">refresh</mat-icon>
+        <p class="mt-4">No hay ciclos registrados</p>
+        <button mat-flat-button class="btn-primary mt-4" (click)="abrirCrear()">Crear el primero</button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items()" class="w-full">
+        <ng-container matColumnDef="cerda">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Cerda</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">{{ cerdaChapeta(c) }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="fecha_servicio">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Fecha servicio</th>
+          <td mat-cell *matCellDef="let c">{{ c.fecha_servicio | date:'dd/MM/yyyy' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="metodo">
+          <th mat-header-cell *matHeaderCellDef class="w-44">Método</th>
+          <td mat-cell *matCellDef="let c" class="text-gray-700 text-sm">{{ metodoLabel(c) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="semental">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Semental</th>
+          <td mat-cell *matCellDef="let c" class="text-gray-700">{{ sementalChapeta(c) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="fpp">
+          <th mat-header-cell *matHeaderCellDef class="w-32">FPP</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 bg-pink-50 text-pink-700 rounded text-xs font-medium">{{ c.fpp | date:'dd/MM/yyyy' }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef class="w-36">Estado</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 rounded text-xs font-medium" [class]="estadoColor(c).bg + ' ' + estadoColor(c).text">
+              {{ estadoLabel(c) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="w-28 text-right">Acciones</th>
+          <td mat-cell *matCellDef="let c" class="text-right">
+            <button mat-icon-button (click)="abrirEditar(c)" matTooltip="Editar">
+              <mat-icon class="text-gray-600">edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="confirmarEliminar(c)" matTooltip="Eliminar">
+              <mat-icon class="text-red-600">delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

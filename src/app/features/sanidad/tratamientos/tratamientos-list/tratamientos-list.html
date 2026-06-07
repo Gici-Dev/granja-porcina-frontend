@@ -1,0 +1,69 @@
+<div class="page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Tratamientos</h1>
+      <p class="text-sm text-gray-600">Al registrar un tratamiento se aplica el período de retiro SENASA automáticamente</p>
+    </div>
+    <button mat-flat-button class="btn-primary" (click)="abrirCrear()">
+      <mat-icon>add</mat-icon>
+      Registrar tratamiento
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (items().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">vaccines</mat-icon>
+        <p class="mt-4">No hay tratamientos registrados</p>
+        <button mat-flat-button class="btn-primary mt-4" (click)="abrirCrear()">Registrar el primero</button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items()" class="w-full">
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Fecha</th>
+          <td mat-cell *matCellDef="let t">{{ t.fecha | date:'dd/MM/yyyy' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef class="w-28">Tipo</th>
+          <td mat-cell *matCellDef="let t">
+            <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded text-xs">{{ tipoLabel(t) }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="farmaco">
+          <th mat-header-cell *matHeaderCellDef>Fármaco</th>
+          <td mat-cell *matCellDef="let t" class="text-gray-700 text-sm">{{ farmacoLabel(t) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="destino">
+          <th mat-header-cell *matHeaderCellDef class="w-44">Destino</th>
+          <td mat-cell *matCellDef="let t">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">{{ destinoLabel(t) }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="motivo">
+          <th mat-header-cell *matHeaderCellDef class="w-36">Motivo</th>
+          <td mat-cell *matCellDef="let t" class="text-gray-700 text-sm">{{ motivoLabel(t) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="animales">
+          <th mat-header-cell *matHeaderCellDef class="w-28 text-right">Animales</th>
+          <td mat-cell *matCellDef="let t" class="text-right font-medium">{{ t.n_animales }}</td>
+        </ng-container>
+        <ng-container matColumnDef="retiro">
+          <th mat-header-cell *matHeaderCellDef class="w-44">Fin de retiro</th>
+          <td mat-cell *matCellDef="let t">
+            <span class="px-2 py-1 bg-red-50 text-red-700 rounded text-xs font-medium" matTooltip="Período de retiro SENASA">
+              {{ t.fecha_fin_retiro | date:'dd/MM/yyyy' }} ({{ t.periodo_retiro_dias }}d)
+            </span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="costo">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Costo</th>
+          <td mat-cell *matCellDef="let t" class="text-right text-gray-700">{{ formatoCRC(t.costo_total_crc) }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

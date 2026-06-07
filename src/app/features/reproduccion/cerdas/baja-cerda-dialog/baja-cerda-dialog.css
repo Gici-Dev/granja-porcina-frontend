@@ -1,0 +1,3 @@
+:host { display: block; }
+.btn-warning { background-color: #D97706 !important; color: #fff !important; }
+.btn-warning:hover:not([disabled]) { background-color: #B45309 !important; }

@@ -1,0 +1,78 @@
+<div class="page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Candados sanitarios</h1>
+      <p class="text-sm text-gray-600">Lotes bloqueados para venta por período de retiro de fármacos</p>
+    </div>
+    <button mat-flat-button class="btn-primary" (click)="refrescar()" [disabled]="refrescando()">
+      @if (refrescando()) { <mat-spinner diameter="18"></mat-spinner> } @else {
+        <ng-container>
+          <mat-icon>lock_open</mat-icon>
+          Refrescar (admin)
+        </ng-container>
+      }
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (items().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">lock_open</mat-icon>
+        <p class="mt-4">No hay lotes registrados</p>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items()" class="w-full">
+        <ng-container matColumnDef="codigo">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Lote</th>
+          <td mat-cell *matCellDef="let f">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">{{ f.lote.codigo }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Tipo</th>
+          <td mat-cell *matCellDef="let f" class="text-gray-700 text-sm">{{ f.lote.tipo }}</td>
+        </ng-container>
+        <ng-container matColumnDef="estado_lote">
+          <th mat-header-cell *matHeaderCellDef class="w-36">Estado lote</th>
+          <td mat-cell *matCellDef="let f" class="text-gray-700 text-sm">{{ f.lote.estado }}</td>
+        </ng-container>
+        <ng-container matColumnDef="candado">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Candado</th>
+          <td mat-cell *matCellDef="let f">
+            @if (f.candado.candado_activo) {
+              <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-medium flex items-center gap-1 w-fit">
+                <mat-icon class="text-base">lock</mat-icon> ACTIVO
+              </span>
+            } @else {
+              <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs flex items-center gap-1 w-fit">
+                <mat-icon class="text-base">lock_open</mat-icon> Libre
+              </span>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="fin_retiro">
+          <th mat-header-cell *matHeaderCellDef class="w-36">Fin retiro</th>
+          <td mat-cell *matCellDef="let f">{{ f.candado.fecha_fin_retiro ? (f.candado.fecha_fin_retiro | date:'dd/MM/yyyy') : '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="dias_rest">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Días restantes</th>
+          <td mat-cell *matCellDef="let f" class="text-right">
+            @if (f.candado.dias_restantes != null && f.candado.dias_restantes > 0) {
+              <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded text-xs font-medium">
+                {{ f.candado.dias_restantes }} días
+              </span>
+            } @else { <span class="text-gray-400 text-xs">—</span> }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="tratamientos">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Tratamientos</th>
+          <td mat-cell *matCellDef="let f" class="text-right text-gray-700">{{ f.candado.tratamientos_activos }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

@@ -1,0 +1,106 @@
+<div class="page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Pesajes de Lote</h1>
+      <p class="text-sm text-gray-600">El sistema calcula GMD y coeficiente de variación automáticamente</p>
+    </div>
+    <button mat-flat-button class="btn-primary" (click)="abrirCrear()">
+      <mat-icon>add</mat-icon>
+      Registrar pesaje
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Filtrar por lote</mat-label>
+        <mat-select [formControl]="loteCtrl">
+          <mat-option value="">Todos</mat-option>
+          @for (l of lotes(); track l.id_lote) {
+            <mat-option [value]="l.id_lote">{{ l.codigo }} — {{ l.tipo }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo</mat-label>
+        <mat-select [formControl]="tipoCtrl">
+          <mat-option value="">Todos</mat-option>
+          @for (op of tipoOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (items().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">scale</mat-icon>
+        <p class="mt-4">No hay pesajes registrados</p>
+        <button mat-flat-button class="btn-primary mt-4" (click)="abrirCrear()">Registrar el primero</button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items()" class="w-full">
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Fecha</th>
+          <td mat-cell *matCellDef="let p">{{ p.fecha | date:'dd/MM/yyyy' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="lote">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Lote</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">{{ loteCodigo(p) }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Tipo</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="px-2 py-1 rounded text-xs font-medium" [class]="tipoColor(p)">{{ tipoLabel(p) }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="n_animales">
+          <th mat-header-cell *matHeaderCellDef class="w-28 text-right">Animales</th>
+          <td mat-cell *matCellDef="let p" class="text-right font-medium">{{ p.n_animales_pesados }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="peso_total">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Peso total</th>
+          <td mat-cell *matCellDef="let p" class="text-right text-gray-700">{{ p.peso_total_kg }} kg</td>
+        </ng-container>
+
+        <ng-container matColumnDef="peso_promedio">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Promedio</th>
+          <td mat-cell *matCellDef="let p" class="text-right text-gray-700 font-medium">
+            {{ p.peso_promedio_kg ?? '—' }}{{ p.peso_promedio_kg ? ' kg' : '' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="cv">
+          <th mat-header-cell *matHeaderCellDef class="w-24 text-right">CV %</th>
+          <td mat-cell *matCellDef="let p" class="text-right text-gray-600 text-sm">
+            {{ p.coef_variacion ?? '—' }}{{ p.coef_variacion ? '%' : '' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="gmd">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">GMD (g/día)</th>
+          <td mat-cell *matCellDef="let p" class="text-right">
+            @if (p.gmd_calculada_g) {
+              <span class="px-2 py-1 bg-blue-50 text-blue-800 rounded text-xs font-medium">{{ p.gmd_calculada_g }}</span>
+            } @else {
+              <span class="text-gray-400 text-xs">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

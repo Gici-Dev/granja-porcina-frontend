@@ -1,0 +1,99 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">Checklist sanitario</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Lote</mat-label>
+        <mat-select formControlName="lote" required>
+          @for (l of lotes(); track l.id_lote) {
+            <mat-option [value]="l.id_lote">{{ l.codigo }} — {{ l.tipo }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="fecha" required />
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Turno</mat-label>
+        <mat-select formControlName="turno" required>
+          @for (op of turnoOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Corral (opcional)</mat-label>
+      <input matInput type="number" min="1" formControlName="corral" />
+    </mat-form-field>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Estado heces</mat-label>
+        <mat-select formControlName="estado_heces" required>
+          @for (op of hecesOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Bebederos</mat-label>
+        <mat-select formControlName="estado_bebederos" required>
+          @for (op of bebederosOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Índice de tos</mat-label>
+        <mat-select formControlName="indice_tos">
+          <mat-option [value]="null">No registrado</mat-option>
+          @for (op of tosOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Temperatura galpón (°C)</mat-label>
+        <input matInput type="number" step="0.1" formControlName="temperatura_galpon_c" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Humedad relativa (%)</mat-label>
+        <input matInput type="number" step="0.1" min="0" max="100" formControlName="humedad_relativa_pct" />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Apertura comedero</mat-label>
+      <mat-select formControlName="apertura_comedero_ok">
+        <mat-option [value]="null">No registrado</mat-option>
+        <mat-option [value]="true">OK</mat-option>
+        <mat-option [value]="false">No OK</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Observaciones</mat-label>
+      <textarea matInput formControlName="observaciones" rows="2"></textarea>
+    </mat-form-field>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">{{ serverError() }}</div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+      @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else { Registrar checklist }
+    </button>
+  </mat-dialog-actions>
+</form>

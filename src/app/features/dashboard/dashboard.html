@@ -1,0 +1,10 @@
+<div class="p-8">
+  <h1 class="text-3xl text-[#2E7D32] mb-2">Bienvenido</h1>
+  @if (usuario(); as u) {
+    <p class="text-gray-700">{{ u.nombre }} {{ u.apellidos }} — {{ u.rol.nombre }}</p>
+    <p class="text-gray-500 text-sm mt-1">{{ u.correo }}</p>
+  }
+  <div class="mt-8 p-6 bg-white rounded-lg border border-gray-200">
+    <p class="text-gray-600">Dashboard en construcción. Próximamente: KPIs y resumen de la granja.</p>
+  </div>
+</div>

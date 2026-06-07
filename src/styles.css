@@ -1,1 +1,37 @@
 /* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+@import "flowbite/src/themes/default";
+@plugin "flowbite/plugin";
+@source "../node_modules/flowbite";
+
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/* =============================================================================
+   Compatibilidad Tailwind 4 + Angular Material
+   Tailwind 4 hace `border: 0 solid` en TODOS los elementos (incluyendo ::before
+   y ::after pseudo-elementos). Material dibuja su borde notched-outline usando
+   ::before y ::after, por eso aparecen líneas raras dentro del input.
+   Acá restauramos los estilos de borde para elementos de Material.
+   ============================================================================= */
+
+[class*="mat-mdc-"],
+[class*="mat-mdc-"]::before,
+[class*="mat-mdc-"]::after,
+[class*="mdc-"],
+[class*="mdc-"]::before,
+[class*="mdc-"]::after {
+  border-color: revert;
+  border-style: revert;
+  border-width: revert;
+}
+
+/* El input nativo dentro de mat-form-field SÍ debe tener border 0 (Material
+   dibuja el borde por fuera con su notched outline). */
+.mat-mdc-form-field-input-control {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}

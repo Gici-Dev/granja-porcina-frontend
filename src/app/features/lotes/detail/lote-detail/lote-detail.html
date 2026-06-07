@@ -1,0 +1,242 @@
+<div class="page p-6">
+  @if (loading()) {
+    <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else if (lote(); as l) {
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <a routerLink="/lotes/desarrollo" class="text-sm text-[#2E7D32] hover:underline flex items-center gap-1">
+          <mat-icon class="text-base">arrow_back</mat-icon> Volver
+        </a>
+        <h1 class="text-2xl text-[#2E7D32] font-medium mt-1">Lote {{ l.codigo }}</h1>
+        <p class="text-sm text-gray-600">{{ l.tipo }} · {{ l.estado }} · {{ l.n_animales_actual }} animales</p>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        @if (esDesarrollo()) {
+          <button mat-stroked-button (click)="abrirApertura()">
+            <mat-icon>open_in_new</mat-icon> Abrir engorde
+          </button>
+          <button mat-stroked-button (click)="abrirCerrar()">
+            <mat-icon class="text-amber-600">stop_circle</mat-icon> Cerrar desarrollo
+          </button>
+        }
+        <button mat-flat-button class="btn-primary" (click)="abrirProyectar()">
+          <mat-icon>calculate</mat-icon> Proyectar salida
+        </button>
+      </div>
+    </div>
+
+    <!-- Cards de resumen general -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+      <div class="bg-white border border-gray-200 rounded-lg p-4">
+        <p class="text-xs text-gray-500 uppercase">Peso entrada</p>
+        <p class="text-2xl font-medium">{{ l.peso_promedio_entrada_kg }} kg</p>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-lg p-4">
+        <p class="text-xs text-gray-500 uppercase">Peso actual</p>
+        <p class="text-2xl font-medium">{{ l.peso_promedio_actual_kg ?? '—' }}{{ l.peso_promedio_actual_kg ? ' kg' : '' }}</p>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-lg p-4">
+        <p class="text-xs text-gray-500 uppercase">GMD acumulada</p>
+        <p class="text-2xl font-medium">{{ l.gmd_acumulada_g ?? '—' }}{{ l.gmd_acumulada_g ? ' g/día' : '' }}</p>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-lg p-4">
+        <p class="text-xs text-gray-500 uppercase">IC acumulado</p>
+        <p class="text-2xl font-medium">{{ l.ic_acumulado ?? '—' }}</p>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <mat-tab-group>
+        <!-- Monitor de consumo -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="mr-1">restaurant</mat-icon> Consumo
+          </ng-template>
+          @if (loadingTabs()) {
+            <div class="flex justify-center p-8"><mat-spinner diameter="30"></mat-spinner></div>
+          } @else if (monitor(); as m) {
+            <div class="p-4 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="bg-blue-50 border border-blue-200 rounded p-4">
+                  <p class="text-xs text-blue-700 uppercase">Total consumido</p>
+                  <p class="text-2xl font-bold text-blue-900">{{ m.total_consumido_kg }} kg</p>
+                </div>
+                <div class="bg-blue-50 border border-blue-200 rounded p-4">
+                  <p class="text-xs text-blue-700 uppercase">Por animal</p>
+                  <p class="text-2xl font-bold text-blue-900">{{ m.consumo_por_animal_kg }} kg</p>
+                </div>
+                <div class="bg-blue-50 border border-blue-200 rounded p-4">
+                  <p class="text-xs text-blue-700 uppercase">Días acumulados</p>
+                  <p class="text-2xl font-bold text-blue-900">{{ m.dias_acumulados }}</p>
+                </div>
+              </div>
+              @if (m.alertas.length > 0) {
+                <div class="bg-amber-50 border border-amber-200 rounded p-3 space-y-1">
+                  @for (a of m.alertas; track a) {
+                    <p class="text-sm text-amber-800">⚠ {{ a }}</p>
+                  }
+                </div>
+              }
+              @if (m.curva_real.length > 0) {
+                <table mat-table [dataSource]="m.curva_real" class="w-full">
+                  <ng-container matColumnDef="fecha">
+                    <th mat-header-cell *matHeaderCellDef>Fecha</th>
+                    <td mat-cell *matCellDef="let r">{{ r.fecha | date:'dd/MM/yyyy' }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="kg">
+                    <th mat-header-cell *matHeaderCellDef class="text-right">Kg del día</th>
+                    <td mat-cell *matCellDef="let r" class="text-right">{{ r.kg }} kg</td>
+                  </ng-container>
+                  <ng-container matColumnDef="acumulado">
+                    <th mat-header-cell *matHeaderCellDef class="text-right">Acumulado</th>
+                    <td mat-cell *matCellDef="let r" class="text-right text-gray-600">{{ r.acumulado }} kg</td>
+                  </ng-container>
+                  <tr mat-header-row *matHeaderRowDef="columnsConsumo"></tr>
+                  <tr mat-row *matRowDef="let row; columns: columnsConsumo;"></tr>
+                </table>
+              } @else {
+                <p class="text-center text-gray-500 p-4">Sin despachos registrados</p>
+              }
+            </div>
+          }
+        </mat-tab>
+
+        <!-- IC Crítico -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="mr-1">analytics</mat-icon> IC Crítico
+          </ng-template>
+          @if (loadingTabs()) {
+            <div class="flex justify-center p-8"><mat-spinner diameter="30"></mat-spinner></div>
+          } @else if (ic(); as i) {
+            <div class="p-4 space-y-4">
+              <div class="text-center bg-gray-50 rounded-lg p-8">
+                <p class="text-xs text-gray-500 uppercase">Índice de Conversión Acumulado</p>
+                <p class="text-6xl font-bold mt-2" [class]="icColor()">{{ i.ic_acumulado ?? '—' }}</p>
+                @if (i.ic_clasificacion) {
+                  <span class="inline-block mt-3 px-3 py-1 rounded text-sm font-medium" [class]="icColor()">
+                    {{ i.ic_clasificacion }}
+                  </span>
+                }
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white border border-gray-200 rounded p-4">
+                  <p class="text-xs text-gray-500 uppercase">Ganancia de peso</p>
+                  <p class="text-xl font-medium">{{ i.ganancia_peso_kg ?? '—' }}{{ i.ganancia_peso_kg ? ' kg' : '' }}</p>
+                </div>
+                <div class="bg-white border border-gray-200 rounded p-4">
+                  <p class="text-xs text-gray-500 uppercase">Consumo total</p>
+                  <p class="text-xl font-medium">{{ i.consumo_kg ?? '—' }}{{ i.consumo_kg ? ' kg' : '' }}</p>
+                </div>
+              </div>
+            </div>
+          }
+        </mat-tab>
+
+        <!-- Conversión Inicial -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="mr-1">summarize</mat-icon> Conversión
+          </ng-template>
+          @if (loadingTabs()) {
+            <div class="flex justify-center p-8"><mat-spinner diameter="30"></mat-spinner></div>
+          } @else if (conversion(); as c) {
+            <div class="p-4 space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white border border-gray-200 rounded p-3"><p class="text-xs text-gray-500 uppercase">Fecha ingreso</p><p class="font-medium">{{ c.fecha_ingreso | date:'dd/MM/yyyy' }}</p></div>
+                <div class="bg-white border border-gray-200 rounded p-3"><p class="text-xs text-gray-500 uppercase">Fecha cierre</p><p class="font-medium">{{ c.fecha_cierre ? (c.fecha_cierre | date:'dd/MM/yyyy') : 'No cerrado' }}</p></div>
+                <div class="bg-white border border-gray-200 rounded p-3"><p class="text-xs text-gray-500 uppercase">Peso entrada</p><p class="font-medium">{{ c.peso_entrada_kg }} kg</p></div>
+                <div class="bg-white border border-gray-200 rounded p-3"><p class="text-xs text-gray-500 uppercase">Peso salida</p><p class="font-medium">{{ c.peso_salida_kg ?? '—' }}{{ c.peso_salida_kg ? ' kg' : '' }}</p></div>
+                <div class="bg-green-50 border border-green-200 rounded p-3"><p class="text-xs text-green-700 uppercase">Ganancia total</p><p class="font-bold text-green-900">{{ c.ganancia_total_kg ?? '—' }}{{ c.ganancia_total_kg ? ' kg' : '' }}</p></div>
+                <div class="bg-blue-50 border border-blue-200 rounded p-3"><p class="text-xs text-blue-700 uppercase">GMD</p><p class="font-bold text-blue-900">{{ c.gmd_g ?? '—' }}{{ c.gmd_g ? ' g/día' : '' }}</p></div>
+                <div class="bg-white border border-gray-200 rounded p-3"><p class="text-xs text-gray-500 uppercase">Consumo total</p><p class="font-medium">{{ c.consumo_total_kg }} kg</p></div>
+                <div class="bg-white border border-gray-200 rounded p-3"><p class="text-xs text-gray-500 uppercase">IC acumulado</p><p class="font-medium">{{ c.ic_acumulado ?? '—' }}</p></div>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded p-3 text-center">
+                <p class="text-xs text-amber-700 uppercase">Duración</p>
+                <p class="text-3xl font-bold text-amber-900">{{ c.duracion_dias }} días</p>
+              </div>
+            </div>
+          }
+        </mat-tab>
+
+        <!-- Curva consumo -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="mr-1">show_chart</mat-icon> Curva
+          </ng-template>
+          @if (loadingTabs()) {
+            <div class="flex justify-center p-8"><mat-spinner diameter="30"></mat-spinner></div>
+          } @else if (curva(); as cv) {
+            <div class="p-4 space-y-3">
+              @if (cv.desviacion_pct != null) {
+                <div class="bg-blue-50 border border-blue-200 rounded p-3 text-center">
+                  <p class="text-xs text-blue-700 uppercase">Desviación real vs teórica</p>
+                  <p class="text-3xl font-bold text-blue-900">{{ cv.desviacion_pct }}%</p>
+                </div>
+              }
+              @if (cv.puntos_reales.length > 0) {
+                <table mat-table [dataSource]="cv.puntos_reales" class="w-full">
+                  <ng-container matColumnDef="fecha">
+                    <th mat-header-cell *matHeaderCellDef>Fecha</th>
+                    <td mat-cell *matCellDef="let r">{{ r.fecha | date:'dd/MM/yyyy' }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="real">
+                    <th mat-header-cell *matHeaderCellDef class="text-right">Real (kg/día)</th>
+                    <td mat-cell *matCellDef="let r" class="text-right font-medium text-blue-700">{{ r.kg_dia }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="teorico">
+                    <th mat-header-cell *matHeaderCellDef class="text-right">Teórico (kg/día)</th>
+                    <td mat-cell *matCellDef="let r; let i = index" class="text-right text-gray-600">
+                      {{ cv.puntos_teoricos[i]?.kg_dia ?? '—' }}
+                    </td>
+                  </ng-container>
+                  <tr mat-header-row *matHeaderRowDef="columnsCurva"></tr>
+                  <tr mat-row *matRowDef="let row; columns: columnsCurva;"></tr>
+                </table>
+              } @else {
+                <p class="text-center text-gray-500 p-4">Sin datos de curva</p>
+              }
+            </div>
+          }
+        </mat-tab>
+
+        <!-- Costo por kg -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="mr-1">attach_money</mat-icon> Costo
+          </ng-template>
+          @if (loadingTabs()) {
+            <div class="flex justify-center p-8"><mat-spinner diameter="30"></mat-spinner></div>
+          } @else if (costo(); as co) {
+            <div class="p-4 space-y-4">
+              <div class="bg-gradient-to-br from-[#2E7D32] to-[#5D4037] text-white rounded-lg p-6 text-center">
+                <p class="text-sm opacity-90 uppercase">Costo por kg producido</p>
+                <p class="text-5xl font-bold mt-2">{{ formatoCRC(co.costo_por_kg_producido_crc) }}</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="bg-white border border-gray-200 rounded p-4">
+                  <p class="text-xs text-gray-500 uppercase">Alimentación</p>
+                  <p class="text-xl font-medium text-amber-700">{{ formatoCRC(co.costo_total_alimentacion_crc) }}</p>
+                </div>
+                <div class="bg-white border border-gray-200 rounded p-4">
+                  <p class="text-xs text-gray-500 uppercase">Sanidad</p>
+                  <p class="text-xl font-medium text-blue-700">{{ formatoCRC(co.costo_total_sanidad_crc) }}</p>
+                </div>
+                <div class="bg-gray-100 border border-gray-300 rounded p-4">
+                  <p class="text-xs text-gray-500 uppercase">Costo total</p>
+                  <p class="text-xl font-bold">{{ formatoCRC(co.costo_total_crc) }}</p>
+                </div>
+              </div>
+              <div class="bg-green-50 border border-green-200 rounded p-3 text-center">
+                <p class="text-xs text-green-700 uppercase">Ganancia de peso</p>
+                <p class="text-2xl font-bold text-green-900">{{ co.ganancia_peso_kg }} kg</p>
+              </div>
+            </div>
+          }
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+  }
+</div>

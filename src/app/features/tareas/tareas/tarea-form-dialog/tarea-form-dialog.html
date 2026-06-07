@@ -1,0 +1,71 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">
+  {{ esEditar ? 'Editar tarea' : 'Nueva tarea' }}
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Título</mat-label>
+      <input matInput formControlName="titulo" maxlength="150" required />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Descripción</mat-label>
+      <textarea matInput formControlName="descripcion" rows="2"></textarea>
+    </mat-form-field>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Prioridad</mat-label>
+        <mat-select formControlName="prioridad" required>
+          @for (op of prioridadOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Categoría</mat-label>
+        <mat-select formControlName="categoria" required>
+          @for (op of categoriaOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha vencimiento</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="fecha_vencimiento" required />
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Hora</mat-label>
+        <input matInput type="time" formControlName="hora_vencimiento" required />
+      </mat-form-field>
+    </div>
+
+    <mat-checkbox formControlName="requiere_evidencia">
+      Requiere evidencia fotográfica al cerrar
+    </mat-checkbox>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Observaciones</mat-label>
+      <textarea matInput formControlName="observaciones" rows="2"></textarea>
+    </mat-form-field>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">{{ serverError() }}</div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+      @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else {
+        {{ esEditar ? 'Guardar cambios' : 'Crear tarea' }}
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

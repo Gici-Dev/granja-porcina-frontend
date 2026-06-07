@@ -1,0 +1,66 @@
+<div class="page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Checklist sanitario diario</h1>
+      <p class="text-sm text-gray-600">Uno por lote/fecha/turno · 3 turnos por día</p>
+    </div>
+    <button mat-flat-button class="btn-primary" (click)="abrirCrear()">
+      <mat-icon>add</mat-icon>
+      Nuevo checklist
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (items().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">checklist</mat-icon>
+        <p class="mt-4">No hay checklists registrados</p>
+        <button mat-flat-button class="btn-primary mt-4" (click)="abrirCrear()">Registrar el primero</button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items()" class="w-full">
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Fecha</th>
+          <td mat-cell *matCellDef="let c">{{ c.fecha | date:'dd/MM/yyyy' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="turno">
+          <th mat-header-cell *matHeaderCellDef class="w-28">Turno</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">{{ turnoLabel(c) }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="lote">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Lote</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">{{ loteCodigo(c) }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="heces">
+          <th mat-header-cell *matHeaderCellDef class="w-36">Heces</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 rounded text-xs font-medium" [class]="hecesColor(c)">{{ hecesLabel(c) }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="bebederos">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Bebederos</th>
+          <td mat-cell *matCellDef="let c" class="text-gray-700 text-sm">{{ bebederosLabel(c) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="tos">
+          <th mat-header-cell *matHeaderCellDef class="w-28">Tos</th>
+          <td mat-cell *matCellDef="let c" class="text-gray-700 text-sm">{{ tosLabel(c) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="temp">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Temp / Humedad</th>
+          <td mat-cell *matCellDef="let c" class="text-right text-gray-600 text-sm">
+            {{ c.temperatura_galpon_c ?? '—' }}{{ c.temperatura_galpon_c ? '°C' : '' }}
+            @if (c.humedad_relativa_pct) { · {{ c.humedad_relativa_pct }}% }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

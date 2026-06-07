@@ -1,0 +1,143 @@
+<h2 mat-dialog-title class="text-[#2E7D32] flex items-center gap-2">
+  Camada {{ camada().codigo }}
+  <span class="px-2 py-1 rounded text-xs font-medium" [class]="estadoColor().bg + ' ' + estadoColor().text">
+    {{ estadoLabel() }}
+  </span>
+</h2>
+
+<mat-dialog-content>
+  @if (loading()) {
+    <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else {
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 text-sm">
+      <div class="bg-gray-50 p-3 rounded">
+        <p class="text-gray-500 text-xs">Fecha nacimiento</p>
+        <p class="font-medium">{{ camada().fecha_nacimiento | date:'dd/MM/yyyy' }}</p>
+      </div>
+      <div class="bg-gray-50 p-3 rounded">
+        <p class="text-gray-500 text-xs">Lechones iniciales</p>
+        <p class="font-medium">{{ camada().lechones_iniciales }}</p>
+      </div>
+      <div class="bg-gray-50 p-3 rounded">
+        <p class="text-gray-500 text-xs">Actuales</p>
+        <p class="font-medium text-[#2E7D32]">{{ camada().lechones_actuales }}</p>
+      </div>
+      <div class="bg-gray-50 p-3 rounded">
+        <p class="text-gray-500 text-xs">Destetados</p>
+        <p class="font-medium">{{ camada().lechones_destetados ?? '—' }}</p>
+      </div>
+    </div>
+
+    <div class="flex gap-2 mb-4">
+      <button mat-stroked-button (click)="abrirPesaje()" [disabled]="camada().estado === 'CERRADA'">
+        <mat-icon>scale</mat-icon> Registrar pesaje
+      </button>
+      <button mat-stroked-button (click)="abrirBajaLechones()" [disabled]="camada().lechones_actuales === 0">
+        <mat-icon class="text-red-600">remove_circle</mat-icon> Baja de lechones
+      </button>
+    </div>
+
+    <mat-tab-group>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="mr-1">pets</mat-icon>
+          Lechones ({{ lechones().length }})
+        </ng-template>
+        @if (lechones().length === 0) {
+          <p class="text-center text-gray-500 p-6">No hay lechones individuales registrados</p>
+        } @else {
+          <table mat-table [dataSource]="lechones()" class="w-full mt-3">
+            <ng-container matColumnDef="identificador">
+              <th mat-header-cell *matHeaderCellDef>Identificador</th>
+              <td mat-cell *matCellDef="let l">{{ l.identificador ?? '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="sexo">
+              <th mat-header-cell *matHeaderCellDef class="w-24">Sexo</th>
+              <td mat-cell *matCellDef="let l">{{ sexoLabel(l) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="peso_nacer">
+              <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Peso al nacer</th>
+              <td mat-cell *matCellDef="let l" class="text-right">
+                @if (l.peso_nacer_g) {
+                  <span [class.text-amber-700]="l.bajo_peso">{{ l.peso_nacer_g }} g</span>
+                  @if (l.bajo_peso) { <mat-icon class="text-amber-600 text-base align-middle" matTooltip="Bajo peso (< 800g)">warning</mat-icon> }
+                } @else { — }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="peso_destete">
+              <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Peso destete</th>
+              <td mat-cell *matCellDef="let l" class="text-right">
+                {{ l.peso_destete_kg ?? '—' }}{{ l.peso_destete_kg ? ' kg' : '' }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="castrado">
+              <th mat-header-cell *matHeaderCellDef class="w-24">Castrado</th>
+              <td mat-cell *matCellDef="let l">
+                @if (l.castrado) {
+                  <mat-icon class="text-blue-600 text-base">check_circle</mat-icon>
+                } @else { <span class="text-gray-400">—</span> }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="vivo">
+              <th mat-header-cell *matHeaderCellDef class="w-24">Estado</th>
+              <td mat-cell *matCellDef="let l">
+                @if (l.vivo) {
+                  <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Vivo</span>
+                } @else {
+                  <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs">Baja</span>
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columnsLechones"></tr>
+            <tr mat-row *matRowDef="let row; columns: columnsLechones;"></tr>
+          </table>
+        }
+      </mat-tab>
+
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="mr-1">scale</mat-icon>
+          Pesajes ({{ pesajes().length }})
+        </ng-template>
+        @if (pesajes().length === 0) {
+          <p class="text-center text-gray-500 p-6">No hay pesajes registrados</p>
+        } @else {
+          <table mat-table [dataSource]="pesajes()" class="w-full mt-3">
+            <ng-container matColumnDef="fecha">
+              <th mat-header-cell *matHeaderCellDef class="w-32">Fecha</th>
+              <td mat-cell *matCellDef="let p">{{ p.fecha | date:'dd/MM/yyyy' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="tipo">
+              <th mat-header-cell *matHeaderCellDef class="w-32">Tipo</th>
+              <td mat-cell *matCellDef="let p">
+                <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded text-xs">{{ tipoPesajeLabel(p) }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="n_lechones">
+              <th mat-header-cell *matHeaderCellDef class="w-28 text-right">Lechones</th>
+              <td mat-cell *matCellDef="let p" class="text-right">{{ p.n_lechones }}</td>
+            </ng-container>
+            <ng-container matColumnDef="peso_total">
+              <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Peso total</th>
+              <td mat-cell *matCellDef="let p" class="text-right text-gray-700">
+                {{ p.peso_total_kg ?? '—' }}{{ p.peso_total_kg ? ' kg' : '' }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="peso_promedio">
+              <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Promedio</th>
+              <td mat-cell *matCellDef="let p" class="text-right font-medium">
+                {{ p.peso_promedio_kg ?? '—' }}{{ p.peso_promedio_kg ? ' kg' : '' }}
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columnsPesajes"></tr>
+            <tr mat-row *matRowDef="let row; columns: columnsPesajes;"></tr>
+          </table>
+        }
+      </mat-tab>
+    </mat-tab-group>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cerrar()">Cerrar</button>
+</mat-dialog-actions>

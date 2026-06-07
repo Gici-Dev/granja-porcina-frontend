@@ -1,0 +1,82 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">
+  {{ esEditar ? 'Editar cliente' : 'Nuevo cliente' }}
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Código</mat-label>
+        <input matInput formControlName="codigo" maxlength="30" required placeholder="MAT-001" />
+        @if (form.controls.codigo.hasError('required') && form.controls.codigo.touched) {
+          <mat-error>Requerido</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo</mat-label>
+        <mat-select formControlName="tipo" required>
+          @for (op of tipoOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Nombre / Razón social</mat-label>
+      <input matInput formControlName="nombre" maxlength="150" required placeholder="Matadero del Sur S.A." />
+      @if (form.controls.nombre.hasError('required') && form.controls.nombre.touched) {
+        <mat-error>El nombre es requerido</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Identificación / Cédula jurídica</mat-label>
+        <input matInput formControlName="identificacion" maxlength="30" placeholder="3-101-123456" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Teléfono</mat-label>
+        <input matInput formControlName="telefono" maxlength="20" placeholder="+506 8888-8888" />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Correo electrónico</mat-label>
+      <input matInput type="email" formControlName="correo" maxlength="150" placeholder="contacto@matadero.cr" />
+      @if (form.controls.correo.hasError('email') && form.controls.correo.touched) {
+        <mat-error>Correo inválido</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Dirección</mat-label>
+      <input matInput formControlName="direccion" maxlength="255" placeholder="Provincia, cantón, distrito..." />
+    </mat-form-field>
+
+    <mat-checkbox formControlName="activo">
+      Cliente activo (aparece en formularios de venta)
+    </mat-checkbox>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">
+        {{ serverError() }}
+      </div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">
+      Cancelar
+    </button>
+    <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+      @if (saving()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        {{ esEditar ? 'Guardar cambios' : 'Crear cliente' }}
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

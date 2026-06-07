@@ -1,0 +1,146 @@
+<div class="page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Cerdas reproductoras</h1>
+      <p class="text-sm text-gray-600">Hembras de cría — núcleo del sistema reproductivo</p>
+    </div>
+    <button mat-flat-button class="btn-primary" (click)="abrirCrear()">
+      <mat-icon>add</mat-icon>
+      Nueva cerda
+    </button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <mat-form-field appearance="outline" class="md:col-span-2">
+        <mat-label>Buscar por chapeta o procedencia</mat-label>
+        <input matInput [formControl]="searchCtrl" placeholder="CER-001..." />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Estado reproductivo</mat-label>
+        <mat-select [formControl]="estadoCtrl">
+          <mat-option value="">Todos</mat-option>
+          @for (op of estadoOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Raza</mat-label>
+        <mat-select [formControl]="razaCtrl">
+          <mat-option value="">Todas</mat-option>
+          @for (r of razas(); track r.id_raza) {
+            <mat-option [value]="r.id_raza">{{ r.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="mt-3">
+      <mat-checkbox [formControl]="soloActivasCtrl">Solo activas</mat-checkbox>
+    </div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (items().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">pets</mat-icon>
+        <p class="mt-4">No hay cerdas con los filtros actuales</p>
+        <button mat-flat-button class="btn-primary mt-4" (click)="abrirCrear()">Registrar la primera</button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items()" class="w-full">
+        <ng-container matColumnDef="chapeta">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Chapeta</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">{{ c.chapeta }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="raza">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Raza</th>
+          <td mat-cell *matCellDef="let c" class="text-gray-700">{{ razaNombre(c) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="edad">
+          <th mat-header-cell *matHeaderCellDef class="w-24">Edad</th>
+          <td mat-cell *matCellDef="let c" class="text-gray-700 text-sm">{{ edadAnios(c) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef class="w-40">Estado</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 rounded text-xs font-medium"
+                  [class]="estadoColor(c).bg + ' ' + estadoColor(c).text">
+              {{ estadoLabel(c) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="partos">
+          <th mat-header-cell *matHeaderCellDef class="w-20 text-right">Partos</th>
+          <td mat-cell *matCellDef="let c" class="text-right text-gray-700 font-medium">{{ c.numero_partos }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="reemplazo">
+          <th mat-header-cell *matHeaderCellDef class="w-24">Reemplazo</th>
+          <td mat-cell *matCellDef="let c">
+            @if (c.es_reemplazo) {
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">Sí</span>
+            } @else {
+              <span class="text-gray-400 text-xs">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="observaciones">
+          <th mat-header-cell *matHeaderCellDef>Observaciones</th>
+          <td mat-cell *matCellDef="let c" class="text-gray-600 text-sm max-w-xs truncate" [matTooltip]="c.observaciones ?? ''">
+            {{ c.observaciones || '—' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="activa">
+          <th mat-header-cell *matHeaderCellDef class="w-24">Activa</th>
+          <td mat-cell *matCellDef="let c">
+            @if (c.activa) {
+              <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Sí</span>
+            } @else {
+              <span class="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs">No</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="w-48 text-right">Acciones</th>
+          <td mat-cell *matCellDef="let c" class="text-right">
+            <button mat-icon-button (click)="abrirHistorial(c)" matTooltip="Historial reproductivo">
+              <mat-icon class="text-blue-600">history</mat-icon>
+            </button>
+            <button mat-icon-button (click)="abrirEditar(c)" matTooltip="Editar">
+              <mat-icon class="text-gray-600">edit</mat-icon>
+            </button>
+            @if (c.activa) {
+              <button mat-icon-button (click)="abrirBaja(c)" matTooltip="Dar de baja">
+                <mat-icon class="text-amber-600">heart_broken</mat-icon>
+              </button>
+            }
+            <button mat-icon-button (click)="confirmarEliminar(c)" matTooltip="Eliminar">
+              <mat-icon class="text-red-600">delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

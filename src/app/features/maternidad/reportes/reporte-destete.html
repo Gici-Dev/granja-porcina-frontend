@@ -1,0 +1,75 @@
+<div class="page p-6">
+  <div class="mb-6">
+    <h1 class="text-2xl text-[#2E7D32] font-medium">Reporte de Destete</h1>
+    <p class="text-sm text-gray-600">Eficiencia y mortalidad mensual de camadas destetadas</p>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-4 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Mes</mat-label>
+        <mat-select [formControl]="mesCtrl">
+          @for (m of meses; track m.v) {
+            <mat-option [value]="m.v">{{ m.l }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Año</mat-label>
+        <mat-select [formControl]="anioCtrl">
+          @for (a of anios; track a) {
+            <mat-option [value]="a">{{ a }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else if (data(); as d) {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div class="bg-white border border-gray-200 rounded-lg p-6">
+        <p class="text-xs text-gray-500 uppercase mb-1">Camadas destetadas</p>
+        <p class="text-4xl text-gray-900 font-bold">{{ d.total_camadas_destetadas }}</p>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-lg p-6">
+        <p class="text-xs text-gray-500 uppercase mb-1">Total lechones destetados</p>
+        <p class="text-4xl text-[#2E7D32] font-bold">{{ d.total_lechones_destetados }}</p>
+      </div>
+
+      <div class="bg-gradient-to-br from-green-500 to-green-700 text-white rounded-lg p-6">
+        <p class="text-sm opacity-90 mb-1">Eficiencia</p>
+        <p class="text-5xl font-bold">
+          {{ d.eficiencia_pct ?? '—' }}{{ d.eficiencia_pct ? '%' : '' }}
+        </p>
+        <p class="text-xs opacity-90 mt-2">Lechones destetados ÷ nacidos vivos</p>
+      </div>
+
+      <div class="bg-gradient-to-br from-red-500 to-red-700 text-white rounded-lg p-6">
+        <p class="text-sm opacity-90 mb-1">Mortalidad lactancia</p>
+        <p class="text-5xl font-bold">
+          {{ d.mortalidad_pct ?? '—' }}{{ d.mortalidad_pct ? '%' : '' }}
+        </p>
+        <p class="text-xs opacity-90 mt-2">Bajas durante el período</p>
+      </div>
+
+      <div class="bg-white border border-gray-200 rounded-lg p-6 md:col-span-2">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <p class="text-xs text-gray-500 uppercase mb-1">Peso promedio al destete</p>
+            <p class="text-3xl text-gray-900 font-medium">
+              {{ d.peso_promedio_destete_kg ?? '—' }}{{ d.peso_promedio_destete_kg ? ' kg' : '' }}
+            </p>
+          </div>
+          <div>
+            <p class="text-xs text-gray-500 uppercase mb-1">GMD promedio lactancia</p>
+            <p class="text-3xl text-gray-900 font-medium">
+              {{ d.gmd_promedio_g ?? '—' }}{{ d.gmd_promedio_g ? ' g/día' : '' }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

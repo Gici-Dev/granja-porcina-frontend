@@ -1,0 +1,127 @@
+<h2 mat-dialog-title class="text-[#2E7D32] flex items-center gap-2">
+  <mat-icon>pets</mat-icon>
+  Historial de {{ data.cerda.chapeta }}
+</h2>
+
+<mat-dialog-content>
+  @if (loading()) {
+    <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else {
+    @if (historial(); as h) {
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 text-sm">
+        <div class="bg-purple-50 border border-purple-200 p-3 rounded">
+          <p class="text-xs text-purple-700 uppercase">Ciclos</p>
+          <p class="font-bold text-2xl text-purple-900">{{ h.resumen.total_ciclos }}</p>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 p-3 rounded">
+          <p class="text-xs text-blue-700 uppercase">Confirmaciones</p>
+          <p class="font-bold text-2xl text-blue-900">{{ h.resumen.total_confirmaciones }}</p>
+        </div>
+        <div class="bg-pink-50 border border-pink-200 p-3 rounded">
+          <p class="text-xs text-pink-700 uppercase">Partos</p>
+          <p class="font-bold text-2xl text-pink-900">{{ h.resumen.total_partos }}</p>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 p-3 rounded">
+          <p class="text-xs text-amber-700 uppercase">Evaluaciones CC</p>
+          <p class="font-bold text-2xl text-amber-900">{{ h.resumen.total_evaluaciones_cc }}</p>
+        </div>
+      </div>
+    }
+
+    <mat-tab-group>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="mr-1">timeline</mat-icon>
+          Timeline ({{ historial()?.eventos?.length ?? 0 }})
+        </ng-template>
+
+        @if (!historial()?.eventos?.length) {
+          <p class="text-center text-gray-500 p-8">Sin eventos registrados</p>
+        } @else {
+          <div class="space-y-2 mt-3">
+            @for (e of historial()?.eventos ?? []; track $index) {
+              <div class="flex items-start gap-3 bg-white border border-gray-200 rounded p-3">
+                <div class="px-2 py-1 rounded flex items-center gap-1 text-xs font-medium" [class]="tipoColor(e.tipo)">
+                  <mat-icon class="text-base">{{ tipoIcon(e.tipo) }}</mat-icon>
+                  {{ e.tipo }}
+                </div>
+                <div class="flex-1">
+                  <p class="text-sm text-gray-900 font-medium">{{ e.fecha | date:'dd/MM/yyyy' }}</p>
+                  <div class="text-xs text-gray-600 mt-1 space-x-3">
+                    @if (e['estado']) { <span>Estado: <strong>{{ e['estado'] }}</strong></span> }
+                    @if (e['metodo']) { <span>Método: {{ e['metodo'] }}</span> }
+                    @if (e['resultado']) { <span>Resultado: <strong>{{ e['resultado'] }}</strong></span> }
+                    @if (e['fpp']) { <span>FPP: {{ e['fpp'] }}</span> }
+                    @if (e['calificacion']) { <span>CC: <strong>{{ e['calificacion'] }}</strong>/5</span> }
+                    @if (e['lechones_nacidos_vivos'] != null) { <span>Vivos: {{ e['lechones_nacidos_vivos'] }}</span> }
+                    @if (e['nacidos_muertos'] != null) { <span>Muertos: {{ e['nacidos_muertos'] }}</span> }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </mat-tab>
+
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="mr-1">analytics</mat-icon>
+          Prolificidad
+        </ng-template>
+
+        @if (prolificidad(); as p) {
+          @if (p.total_partos === 0) {
+            <div class="text-center p-8 text-gray-500">
+              <mat-icon class="text-5xl text-gray-300">analytics</mat-icon>
+              <p class="mt-2">Sin partos registrados aún</p>
+            </div>
+          } @else {
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mt-3 mb-4">
+              <div class="bg-white border border-gray-200 p-4 rounded">
+                <p class="text-xs text-gray-500 uppercase">Total partos</p>
+                <p class="text-3xl font-bold text-[#2E7D32]">{{ p.total_partos }}</p>
+              </div>
+              <div class="bg-white border border-gray-200 p-4 rounded">
+                <p class="text-xs text-gray-500 uppercase">Prolificidad promedio</p>
+                <p class="text-3xl font-bold text-gray-900">{{ p.prolificidad_promedio ?? '—' }}</p>
+                <p class="text-xs text-gray-500">lechones por parto</p>
+              </div>
+              <div class="bg-white border border-gray-200 p-4 rounded">
+                <p class="text-xs text-gray-500 uppercase">Tendencia</p>
+                <p class="flex items-center gap-1 text-2xl font-bold" [class]="tendenciaColor(p.tendencia)">
+                  <mat-icon>{{ tendenciaIcon(p.tendencia) }}</mat-icon>
+                  {{ p.tendencia ?? '—' }}
+                </p>
+              </div>
+            </div>
+
+            <table mat-table [dataSource]="p.partos" class="w-full">
+              <ng-container matColumnDef="fecha">
+                <th mat-header-cell *matHeaderCellDef class="w-44">Fecha del parto</th>
+                <td mat-cell *matCellDef="let r">{{ r.fecha | date:'dd/MM/yyyy' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="lnv">
+                <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Vivos</th>
+                <td mat-cell *matCellDef="let r" class="text-right font-medium text-green-700">{{ r.LNV }}</td>
+              </ng-container>
+              <ng-container matColumnDef="nm">
+                <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Muertos</th>
+                <td mat-cell *matCellDef="let r" class="text-right text-red-600">{{ r.NM }}</td>
+              </ng-container>
+              <ng-container matColumnDef="momias">
+                <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Momias</th>
+                <td mat-cell *matCellDef="let r" class="text-right text-amber-700">{{ r.momias }}</td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="columnsPartos"></tr>
+              <tr mat-row *matRowDef="let row; columns: columnsPartos;"></tr>
+            </table>
+          }
+        }
+      </mat-tab>
+    </mat-tab-group>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button [mat-dialog-close]="null">Cerrar</button>
+</mat-dialog-actions>

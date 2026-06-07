@@ -1,0 +1,3 @@
+:host { display: block; }
+.btn-primary { background-color: #2E7D32 !important; color: #fff !important; }
+.btn-primary:hover { background-color: #1B5E20 !important; }

@@ -1,0 +1,59 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">Registrar movimiento</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Lote</mat-label>
+      <mat-select formControlName="lote" required>
+        @for (l of lotes(); track l.id_lote) {
+          <mat-option [value]="l.id_lote">{{ l.codigo }} — {{ l.tipo }} ({{ l.n_animales_actual }} animales)</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Corral origen (opcional)</mat-label>
+        <input matInput type="number" min="1" formControlName="corral_origen" placeholder="1" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Corral destino</mat-label>
+        <input matInput type="number" min="1" formControlName="corral_destino" required />
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="fecha" required />
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Cantidad de animales</mat-label>
+        <input matInput type="number" min="1" formControlName="n_animales" required />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Motivo (opcional)</mat-label>
+      <input matInput formControlName="motivo" maxlength="150" placeholder="Cambio fase, separación, etc." />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Observaciones</mat-label>
+      <textarea matInput formControlName="observaciones" rows="2"></textarea>
+    </mat-form-field>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">{{ serverError() }}</div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+      @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else { Registrar movimiento }
+    </button>
+  </mat-dialog-actions>
+</form>

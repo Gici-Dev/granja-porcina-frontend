@@ -1,0 +1,79 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">
+  {{ esEditar ? 'Editar plantilla' : 'Nueva plantilla' }}
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Código</mat-label>
+        <input matInput formControlName="codigo" maxlength="40" required placeholder="VAC-PORCILIS" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Etapa objetivo</mat-label>
+        <mat-select formControlName="etapa_objetivo" required>
+          @for (op of etapaOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Nombre</mat-label>
+      <input matInput formControlName="nombre" maxlength="120" required placeholder="Vacunación PRRS día 21" />
+    </mat-form-field>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Fármaco (opcional)</mat-label>
+        <mat-select formControlName="farmaco">
+          <mat-option [value]="null">Sin definir</mat-option>
+          @for (f of farmacos(); track f.id_farmaco) {
+            <mat-option [value]="f.id_farmaco">{{ f.codigo }} — {{ f.nombre_comercial }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Día offset (desde inicio de etapa)</mat-label>
+        <input matInput type="number" formControlName="dias_offset" required placeholder="21" />
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Vía default (opcional)</mat-label>
+        <mat-select formControlName="via_default">
+          <mat-option [value]="null">Sin definir</mat-option>
+          @for (op of viaOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Dosis estándar (opcional)</mat-label>
+        <input matInput formControlName="dosis_estandar" maxlength="80" />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Descripción</mat-label>
+      <textarea matInput formControlName="descripcion" rows="2"></textarea>
+    </mat-form-field>
+
+    <mat-checkbox formControlName="activa">Plantilla activa</mat-checkbox>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">{{ serverError() }}</div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+      @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else {
+        {{ esEditar ? 'Guardar cambios' : 'Crear plantilla' }}
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

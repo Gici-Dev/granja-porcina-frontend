@@ -1,0 +1,65 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">Nueva confirmación de preñez</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Ciclo a confirmar</mat-label>
+      <mat-select formControlName="ciclo" required>
+        @for (c of ciclos(); track c.id_ciclo) {
+          <mat-option [value]="c.id_ciclo">{{ cicloLabel(c) }}</mat-option>
+        }
+      </mat-select>
+      @if (ciclos().length === 0) { <mat-hint>No hay ciclos en estado SERVIDA pendientes de confirmar</mat-hint> }
+    </mat-form-field>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="fecha" required />
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Día post-servicio</mat-label>
+        <input matInput type="number" min="1" formControlName="dia_postservicio" placeholder="28" />
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Método</mat-label>
+        <mat-select formControlName="metodo" required>
+          @for (op of metodoOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Resultado</mat-label>
+        <mat-select formControlName="resultado" required>
+          @for (op of resultadoOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Observaciones</mat-label>
+      <textarea matInput formControlName="observaciones" rows="2"></textarea>
+    </mat-form-field>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">{{ serverError() }}</div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+      @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else { Registrar confirmación }
+    </button>
+  </mat-dialog-actions>
+</form>

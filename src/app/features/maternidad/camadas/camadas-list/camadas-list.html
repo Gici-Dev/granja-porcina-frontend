@@ -1,0 +1,88 @@
+<div class="page p-6">
+  <div class="mb-6">
+    <h1 class="text-2xl text-[#2E7D32] font-medium">Camadas</h1>
+    <p class="text-sm text-gray-600">Las camadas se crean automáticamente al registrar un parto</p>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4">
+    <mat-form-field appearance="outline" class="w-full md:w-64">
+      <mat-label>Estado</mat-label>
+      <mat-select [formControl]="estadoCtrl">
+        <mat-option value="">Todos</mat-option>
+        @for (op of estadoOpciones; track op.value) {
+          <mat-option [value]="op.value">{{ op.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (items().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">cradle</mat-icon>
+        <p class="mt-4">No hay camadas registradas</p>
+        <p class="text-sm">Aparecen cuando registrás un parto</p>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items()" class="w-full">
+        <ng-container matColumnDef="codigo">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Código</th>
+          <td mat-cell *matCellDef="let c">
+            <button class="text-[#2E7D32] hover:underline font-medium" (click)="abrirDetalle(c)">
+              {{ c.codigo }}
+            </button>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="cerda">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Cerda</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">{{ cerdaChapeta(c) }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="fecha_nac">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Nacimiento</th>
+          <td mat-cell *matCellDef="let c">{{ c.fecha_nacimiento | date:'dd/MM/yyyy' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Estado</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 rounded text-xs font-medium" [class]="estadoColor(c).bg + ' ' + estadoColor(c).text">
+              {{ estadoLabel(c) }}
+            </span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="iniciales">
+          <th mat-header-cell *matHeaderCellDef class="w-24 text-right">Iniciales</th>
+          <td mat-cell *matCellDef="let c" class="text-right text-gray-600">{{ c.lechones_iniciales }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actuales">
+          <th mat-header-cell *matHeaderCellDef class="w-24 text-right">Actuales</th>
+          <td mat-cell *matCellDef="let c" class="text-right font-medium">{{ c.lechones_actuales }}</td>
+        </ng-container>
+        <ng-container matColumnDef="destetados">
+          <th mat-header-cell *matHeaderCellDef class="w-28 text-right">Destetados</th>
+          <td mat-cell *matCellDef="let c" class="text-right text-gray-700">{{ c.lechones_destetados ?? '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="gmd">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">GMD lactancia</th>
+          <td mat-cell *matCellDef="let c" class="text-right text-gray-700">
+            {{ c.gmd_lactancia_g ?? '—' }}{{ c.gmd_lactancia_g ? ' g/día' : '' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="calif">
+          <th mat-header-cell *matHeaderCellDef class="w-40">Calificación cerda</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 rounded text-xs font-medium" [class]="califColor(c).bg + ' ' + califColor(c).text">
+              {{ califLabel(c) }}
+            </span>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;" class="cursor-pointer hover:bg-gray-50"
+            (click)="abrirDetalle(row)"></tr>
+      </table>
+    }
+  </div>
+</div>

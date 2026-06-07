@@ -1,0 +1,72 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">
+  {{ esEditar ? 'Editar raza' : 'Nueva raza' }}
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Código</mat-label>
+      <input
+        matInput
+        formControlName="codigo"
+        placeholder="YOR, LAN, DUR..."
+        maxlength="20"
+        required
+      />
+      @if (form.controls.codigo.hasError('required') && form.controls.codigo.touched) {
+        <mat-error>El código es requerido</mat-error>
+      }
+      @if (form.controls.codigo.hasError('maxlength')) {
+        <mat-error>Máximo 20 caracteres</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Nombre</mat-label>
+      <input
+        matInput
+        formControlName="nombre"
+        placeholder="Yorkshire, Landrace..."
+        maxlength="80"
+        required
+      />
+      @if (form.controls.nombre.hasError('required') && form.controls.nombre.touched) {
+        <mat-error>El nombre es requerido</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Descripción (opcional)</mat-label>
+      <textarea
+        matInput
+        formControlName="descripcion"
+        rows="3"
+        placeholder="Características relevantes de la raza..."
+      ></textarea>
+    </mat-form-field>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">
+        {{ serverError() }}
+      </div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">
+      Cancelar
+    </button>
+    <button
+      mat-flat-button
+      type="submit"
+      class="btn-primary"
+      [disabled]="form.invalid || saving()"
+    >
+      @if (saving()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        {{ esEditar ? 'Guardar cambios' : 'Crear raza' }}
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

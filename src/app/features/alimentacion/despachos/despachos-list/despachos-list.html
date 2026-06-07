@@ -1,0 +1,70 @@
+<div class="page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Despachos de Alimento</h1>
+      <p class="text-sm text-gray-600">Movimientos de alimento del inventario hacia los lotes — al guardar descuenta el stock</p>
+    </div>
+    <button mat-flat-button class="btn-primary" (click)="abrirCrear()">
+      <mat-icon>add</mat-icon>
+      Registrar despacho
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (items().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">forklift</mat-icon>
+        <p class="mt-4">No hay despachos registrados</p>
+        <button mat-flat-button class="btn-primary mt-4" (click)="abrirCrear()">Registrar el primero</button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items()" class="w-full">
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Fecha</th>
+          <td mat-cell *matCellDef="let d">{{ d.fecha | date:'dd/MM/yyyy' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="turno">
+          <th mat-header-cell *matHeaderCellDef class="w-28">Turno</th>
+          <td mat-cell *matCellDef="let d">
+            <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">{{ turnoLabel(d) }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="lote">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Lote</th>
+          <td mat-cell *matCellDef="let d">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">{{ d.lote_codigo ?? d.lote }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef class="w-44">Tipo alimento</th>
+          <td mat-cell *matCellDef="let d">
+            <span class="text-gray-700 text-sm">{{ d.tipo_alimento_codigo ?? d.tipo_alimento }} — {{ d.tipo_alimento_nombre ?? '' }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="cantidad">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Cantidad</th>
+          <td mat-cell *matCellDef="let d" class="text-right font-medium">{{ d.cantidad_kg }} kg</td>
+        </ng-container>
+
+        <ng-container matColumnDef="costo_total">
+          <th mat-header-cell *matHeaderCellDef class="w-36 text-right">Costo</th>
+          <td mat-cell *matCellDef="let d" class="text-right text-gray-700">{{ formatoCRC(d.costo_total_crc) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="hora">
+          <th mat-header-cell *matHeaderCellDef class="w-24">Hora</th>
+          <td mat-cell *matCellDef="let d" class="text-gray-600 text-sm">{{ d.hora }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

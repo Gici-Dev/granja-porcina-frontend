@@ -1,0 +1,89 @@
+<div class="causas-page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Causas de Baja</h1>
+      <p class="text-sm text-gray-600">Catálogo de causas de baja / mortalidad (RF-51)</p>
+    </div>
+    <button mat-flat-button class="btn-primary" (click)="abrirCrear()">
+      <mat-icon>add</mat-icon>
+      Nueva causa
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4">
+    <mat-form-field appearance="outline" class="w-full md:w-96">
+      <mat-label>Buscar por código, descripción o sistema</mat-label>
+      <input matInput [formControl]="searchCtrl" placeholder="Diarrea, Neumonía..." />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+    } @else if (causas().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">inbox</mat-icon>
+        <p class="mt-4">No hay causas registradas</p>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="causas()" class="w-full">
+        <ng-container matColumnDef="codigo">
+          <th mat-header-cell *matHeaderCellDef class="w-40">Código</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">
+              {{ c.codigo }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="descripcion">
+          <th mat-header-cell *matHeaderCellDef>Descripción</th>
+          <td mat-cell *matCellDef="let c">{{ c.descripcion }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="sistema">
+          <th mat-header-cell *matHeaderCellDef class="w-44">Sistema</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">
+              {{ etiquetaSistema(c) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="flags">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Flags</th>
+          <td mat-cell *matCellDef="let c">
+            @if (c.es_zoonosis) {
+              <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded text-xs font-medium" matTooltip="Es zoonosis">
+                Zoonosis
+              </span>
+            }
+            @if (!c.activa) {
+              <span class="ml-1 px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs">
+                Inactiva
+              </span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Acciones</th>
+          <td mat-cell *matCellDef="let c" class="text-right">
+            <button mat-icon-button (click)="abrirEditar(c)" matTooltip="Editar">
+              <mat-icon class="text-gray-600">edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="confirmarEliminar(c)" matTooltip="Eliminar">
+              <mat-icon class="text-red-600">delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

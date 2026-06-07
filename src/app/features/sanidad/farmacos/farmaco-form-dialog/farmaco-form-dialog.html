@@ -1,0 +1,95 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">
+  {{ esEditar ? 'Editar fármaco' : 'Nuevo fármaco' }}
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Código</mat-label>
+        <input matInput formControlName="codigo" maxlength="30" required placeholder="AMX-001" />
+        @if (form.controls.codigo.hasError('required') && form.controls.codigo.touched) {
+          <mat-error>Requerido</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="md:col-span-2">
+        <mat-label>Nombre comercial</mat-label>
+        <input matInput formControlName="nombre_comercial" maxlength="120" required placeholder="Amoxicil Plus" />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Principio activo</mat-label>
+      <input matInput formControlName="principio_activo" maxlength="120" required placeholder="Amoxicilina trihidratada" />
+    </mat-form-field>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Categoría</mat-label>
+        <mat-select formControlName="categoria" required>
+          @for (op of categoriaOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Vía de administración</mat-label>
+        <mat-select formControlName="via_default">
+          <mat-option [value]="null">Sin definir</mat-option>
+          @for (op of viaOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Dosis estándar</mat-label>
+        <input matInput formControlName="dosis_estandar" maxlength="80" placeholder="1 ml / 20 kg" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Unidad</mat-label>
+        <input matInput formControlName="unidad" maxlength="15" required placeholder="ml, dosis, g..." />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Presentación</mat-label>
+        <input matInput formControlName="presentacion" maxlength="80" placeholder="Frasco 100 ml" />
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Período de retiro (días SENASA)</mat-label>
+        <input matInput type="number" min="0" formControlName="periodo_retiro_dias" required placeholder="7" />
+        <mat-hint>Tiempo que debe pasar tras tratamiento antes de poder vender</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Stock mínimo</mat-label>
+        <input matInput type="number" step="0.01" formControlName="stock_minimo" required placeholder="10" />
+      </mat-form-field>
+    </div>
+
+    <mat-checkbox formControlName="activo">Activo (disponible para tratamientos)</mat-checkbox>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">
+        {{ serverError() }}
+      </div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+      @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else {
+        {{ esEditar ? 'Guardar cambios' : 'Crear fármaco' }}
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

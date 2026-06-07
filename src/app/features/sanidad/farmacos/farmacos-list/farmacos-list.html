@@ -1,0 +1,111 @@
+<div class="page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Fármacos</h1>
+      <p class="text-sm text-gray-600">Catálogo del botiquín veterinario — incluye período de retiro SENASA</p>
+    </div>
+    <div class="flex gap-2">
+      <button mat-stroked-button (click)="abrirEntrada()">
+        <mat-icon>local_pharmacy</mat-icon>
+        Registrar entrada
+      </button>
+      <button mat-flat-button class="btn-primary" (click)="abrirCrear()">
+        <mat-icon>add</mat-icon>
+        Nuevo fármaco
+      </button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4">
+    <mat-form-field appearance="outline" class="w-full md:w-96">
+      <mat-label>Buscar por código, nombre o principio activo</mat-label>
+      <input matInput [formControl]="searchCtrl" placeholder="Amoxicilina, Ivermectina..." />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (items().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">medication</mat-icon>
+        <p class="mt-4">No hay fármacos registrados</p>
+        <button mat-flat-button class="btn-primary mt-4" (click)="abrirCrear()">Registrar el primero</button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items()" class="w-full">
+        <ng-container matColumnDef="codigo">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Código</th>
+          <td mat-cell *matCellDef="let f">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">{{ f.codigo }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef>Nombre comercial</th>
+          <td mat-cell *matCellDef="let f">{{ f.nombre_comercial }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="principio">
+          <th mat-header-cell *matHeaderCellDef>Principio activo</th>
+          <td mat-cell *matCellDef="let f" class="text-gray-600 text-sm">{{ f.principio_activo }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="categoria">
+          <th mat-header-cell *matHeaderCellDef class="w-40">Categoría</th>
+          <td mat-cell *matCellDef="let f">
+            <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded text-xs">{{ categoriaLabel(f) }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="via">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Vía</th>
+          <td mat-cell *matCellDef="let f" class="text-gray-700 text-sm">{{ viaLabel(f) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="retiro">
+          <th mat-header-cell *matHeaderCellDef class="w-28 text-right">Retiro</th>
+          <td mat-cell *matCellDef="let f" class="text-right">
+            @if (f.periodo_retiro_dias > 0) {
+              <span class="px-2 py-1 bg-red-50 text-red-700 rounded text-xs font-medium">{{ f.periodo_retiro_dias }} días</span>
+            } @else {
+              <span class="text-gray-400 text-xs">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="stock_min">
+          <th mat-header-cell *matHeaderCellDef class="w-28 text-right">Stock mín.</th>
+          <td mat-cell *matCellDef="let f" class="text-right text-gray-700">{{ f.stock_minimo }} {{ f.unidad }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef class="w-24">Estado</th>
+          <td mat-cell *matCellDef="let f">
+            @if (f.activo) {
+              <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Activo</span>
+            } @else {
+              <span class="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs">Inactivo</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="w-28 text-right">Acciones</th>
+          <td mat-cell *matCellDef="let f" class="text-right">
+            <button mat-icon-button (click)="abrirEditar(f)" matTooltip="Editar">
+              <mat-icon class="text-gray-600">edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="confirmarEliminar(f)" matTooltip="Eliminar">
+              <mat-icon class="text-red-600">delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

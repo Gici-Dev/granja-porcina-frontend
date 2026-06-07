@@ -1,0 +1,86 @@
+<div class="page p-6">
+  <div class="mb-6">
+    <h1 class="text-2xl text-[#2E7D32] font-medium">Reporte de Fertilidad</h1>
+    <p class="text-sm text-gray-600">Tasa de preñez mensual y proyección de partos</p>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-4 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Mes</mat-label>
+        <mat-select [formControl]="mesCtrl">
+          @for (m of meses; track m.v) {
+            <mat-option [value]="m.v">{{ m.l }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Año</mat-label>
+        <mat-select [formControl]="anioCtrl">
+          @for (a of anios; track a) {
+            <mat-option [value]="a">{{ a }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else if (data(); as d) {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div class="bg-white border border-gray-200 rounded-lg p-6">
+        <div class="flex items-center gap-3 mb-2">
+          <mat-icon class="text-purple-600">refresh</mat-icon>
+          <p class="text-sm text-gray-500">Servicios totales</p>
+        </div>
+        <p class="text-4xl text-gray-900 font-medium">{{ d.total_servicios }}</p>
+      </div>
+
+      <div class="bg-white border border-gray-200 rounded-lg p-6">
+        <div class="flex items-center gap-3 mb-2">
+          <mat-icon class="text-pink-600">favorite</mat-icon>
+          <p class="text-sm text-gray-500">Confirmaciones positivas</p>
+        </div>
+        <p class="text-4xl text-gray-900 font-medium">{{ d.confirmaciones_positivas }}</p>
+      </div>
+
+      <div class="bg-white border border-gray-200 rounded-lg p-6 md:col-span-2">
+        <div class="flex items-center gap-3 mb-2">
+          <mat-icon class="text-green-600">trending_up</mat-icon>
+          <p class="text-sm text-gray-500">Tasa de preñez</p>
+        </div>
+        <p class="text-5xl font-bold" [class]="tasaColor(d.tasa_prenez_pct)">
+          {{ d.tasa_prenez_pct ?? '—' }}{{ d.tasa_prenez_pct ? '%' : '' }}
+        </p>
+        @if (!d.tasa_prenez_pct) {
+          <p class="text-sm text-gray-500 mt-2">Sin datos suficientes para calcular</p>
+        } @else {
+          <p class="text-sm text-gray-600 mt-2">
+            @if (+d.tasa_prenez_pct >= 85) { Excelente }
+            @else if (+d.tasa_prenez_pct >= 70) { Aceptable }
+            @else { Baja — revisar manejo reproductivo }
+          </p>
+        }
+      </div>
+
+      <div class="bg-gradient-to-br from-[#2E7D32] to-[#5D4037] text-white rounded-lg p-6 md:col-span-2">
+        <div class="flex items-center gap-3 mb-2">
+          <mat-icon>baby_changing_station</mat-icon>
+          <p class="text-sm opacity-90">Proyección de partos (próximos 4 meses)</p>
+        </div>
+        <p class="text-5xl font-bold">{{ d.proyeccion_partos_4_meses }}</p>
+        <p class="text-sm opacity-90 mt-2">
+          Estimado según confirmaciones positivas con FPP dentro del período
+        </p>
+      </div>
+    </div>
+
+    @if (d.advertencia) {
+      <div class="bg-amber-50 border border-amber-200 rounded p-4 flex items-start gap-2">
+        <mat-icon class="text-amber-700">warning</mat-icon>
+        <p class="text-amber-900 text-sm">{{ d.advertencia }}</p>
+      </div>
+    }
+  }
+</div>

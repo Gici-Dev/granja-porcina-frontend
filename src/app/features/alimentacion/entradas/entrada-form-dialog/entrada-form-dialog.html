@@ -1,0 +1,84 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">Registrar entrada de alimento</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo de alimento</mat-label>
+        <mat-select formControlName="tipo_alimento" required>
+          @for (t of tipos(); track t.id_tipo_alimento) {
+            <mat-option [value]="t.id_tipo_alimento">{{ t.codigo }} — {{ t.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="fecha" required />
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Proveedor</mat-label>
+        <input matInput formControlName="proveedor" maxlength="120" required placeholder="Distribuidora ABC" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Número de factura</mat-label>
+        <input matInput formControlName="numero_factura" maxlength="40" placeholder="F-001234" />
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Cantidad (kg)</mat-label>
+        <input matInput type="number" step="0.01" formControlName="cantidad_kg" required placeholder="1000" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Costo unitario (₡/kg)</mat-label>
+        <input matInput type="number" step="0.0001" formControlName="costo_unitario_kg" required placeholder="450" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Costo total (calculado)</mat-label>
+        <input matInput type="text" [value]="formatoCRC(costoTotal())" readonly />
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Lote del proveedor (opcional)</mat-label>
+        <input matInput formControlName="lote_proveedor" maxlength="40" placeholder="LP-2026-001" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha de vencimiento (opcional)</mat-label>
+        <input matInput [matDatepicker]="pickerV" formControlName="fecha_vencimiento" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerV"></mat-datepicker-toggle>
+        <mat-datepicker #pickerV></mat-datepicker>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Observaciones</mat-label>
+      <textarea matInput formControlName="observaciones" rows="2"></textarea>
+    </mat-form-field>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">
+        {{ serverError() }}
+      </div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+      @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else { Registrar entrada }
+    </button>
+  </mat-dialog-actions>
+</form>

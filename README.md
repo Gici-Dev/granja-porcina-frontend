@@ -1,59 +1,70 @@
-# Granjaporcina
+# 🐖 Granja Porcina Hermanos Araya S.A. — Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.2.2.
+Sistema web ERP para la gestión de una granja porcina de ciclo cerrado en Upala, Costa Rica.
+Frontend Angular conectado a un backend Django REST con JWT.
 
-## Development server
+> 📂 **Ver mapa completo del proyecto:** [`ESTRUCTURA.md`](./ESTRUCTURA.md)
 
-To start a local development server, run:
+---
 
-```bash
-ng serve
-```
+## 🛠️ Stack
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- **Angular 20** (standalone components, signals, zoneless)
+- **Angular Material 20** (Material 3 + theme)
+- **TailwindCSS 4** + **Flowbite 4**
+- **lucide-angular** (íconos)
+- **RxJS 7** (reactividad)
 
-## Code scaffolding
+## 📋 Requisitos
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- Node.js 20 LTS o superior
+- Backend Django corriendo en `http://localhost:8000`
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## ⚡ Puesta en marcha
 
 ```bash
-ng build
+# Instalar dependencias
+npm install
+
+# Levantar dev server en puerto 5173 (mismo que CORS del backend)
+npx ng serve --port 5173
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Abrir [http://localhost:5173/](http://localhost:5173/)
 
-## Running unit tests
+### Credenciales de demo
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+```
+Correo:    admin@hermanosaraya.cr
+Password:  admin12345
+```
+
+## 🏗️ Build de producción
 
 ```bash
-ng test
+npx ng build
+# Output: dist/granjaporcina
 ```
 
-## Running end-to-end tests
+## 📊 Cobertura
 
-For end-to-end (e2e) testing, run:
+10 módulos funcionales al 100% — ~76 endpoints del backend cubiertos:
 
-```bash
-ng e2e
-```
+1. **Security** — Auth, usuarios, roles, permisos, audit log
+2. **Catálogos** — Razas, causas de baja
+3. **Tareas** — CRUD + workflows + generación automática
+4. **Reproducción** — Cerdas, sementales, ciclos, confirmaciones, CC
+5. **Maternidad** — Partos, camadas, lechones, pesajes
+6. **Lotes** — CRUD + pesajes + movimientos + 5 reportes
+7. **Alimentación** — Tipos, inventario, compras, despachos, ajustes
+8. **Sanidad** — Fármacos, tratamientos, checklist, candados, calendario
+9. **Ventas** — Clientes, ventas, liquidación financiera
+10. **Reportes** — Distribuidos en cada módulo
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## 🔐 Roles del sistema
 
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+| Código | Acceso |
+|---|---|
+| `ADMIN` | Total |
+| `OPERARIO` | Registro diario, sin finanzas |
+| `VETERINARIO` | Módulo sanitario completo |

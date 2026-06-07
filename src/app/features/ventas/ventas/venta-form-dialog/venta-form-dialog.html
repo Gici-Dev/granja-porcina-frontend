@@ -1,0 +1,130 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">Registrar venta</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Folio</mat-label>
+        <input matInput formControlName="folio" maxlength="30" required placeholder="FAC-2026-001" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Cliente</mat-label>
+        <mat-select formControlName="cliente" required>
+          @for (c of clientes(); track c.id_cliente) {
+            <mat-option [value]="c.id_cliente">{{ c.codigo }} — {{ c.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="fecha" required />
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Estado</mat-label>
+        <mat-select formControlName="estado" required>
+          @for (op of estadoOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Destino (opcional)</mat-label>
+        <input matInput formControlName="destino" placeholder="Matadero, granja..." />
+      </mat-form-field>
+    </div>
+
+    <!-- DETALLES DE LOTES -->
+    <div class="bg-blue-50 border border-blue-200 rounded p-3">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-medium text-blue-900">Lotes incluidos en la venta</h3>
+        <button mat-stroked-button type="button" (click)="agregarLote()">
+          <mat-icon>add</mat-icon> Agregar lote
+        </button>
+      </div>
+
+      <div formArrayName="detalles" class="space-y-3">
+        @for (d of detalles.controls; track $index) {
+          <div [formGroupName]="$index" class="bg-white border border-blue-200 rounded p-3 grid grid-cols-1 md:grid-cols-4 gap-3">
+            <mat-form-field appearance="outline" class="md:col-span-2">
+              <mat-label>Lote #{{ $index + 1 }}</mat-label>
+              <mat-select formControlName="lote_id" required>
+                @for (l of lotes(); track l.id_lote) {
+                  <mat-option [value]="l.id_lote">{{ l.codigo }} ({{ l.n_animales_actual }} animales)</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Animales</mat-label>
+              <input matInput type="number" min="1" formControlName="n_animales" required />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Peso total (kg)</mat-label>
+              <input matInput type="number" step="0.01" min="0" formControlName="peso_total_kg" required />
+            </mat-form-field>
+            @if (detalles.length > 1) {
+              <button mat-icon-button type="button" (click)="quitarLote($index)" class="md:col-span-4 text-right">
+                <mat-icon class="text-red-600">remove_circle</mat-icon>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- TOTALES -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-gray-50 border border-gray-200 rounded p-3">
+      <div>
+        <p class="text-xs text-gray-500 uppercase">Animales</p>
+        <p class="font-bold">{{ totalAnimales() }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-500 uppercase">Peso total</p>
+        <p class="font-bold">{{ totalPeso().toFixed(2) }} kg</p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-500 uppercase">Subtotal</p>
+        <p class="font-bold">{{ formatoCRC(subtotal()) }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-[#2E7D32] uppercase">TOTAL</p>
+        <p class="font-bold text-[#2E7D32]">{{ formatoCRC(total()) }}</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Precio por kg (₡)</mat-label>
+        <input matInput type="number" step="0.01" min="0" formControlName="precio_kg_crc" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Descuentos (₡)</mat-label>
+        <input matInput type="number" step="0.01" min="0" formControlName="descuentos_crc" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Impuestos (₡)</mat-label>
+        <input matInput type="number" step="0.01" min="0" formControlName="impuestos_crc" />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Observaciones</mat-label>
+      <textarea matInput formControlName="observaciones" rows="2"></textarea>
+    </mat-form-field>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">{{ serverError() }}</div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+      @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else { Registrar venta }
+    </button>
+  </mat-dialog-actions>
+</form>

@@ -1,0 +1,4 @@
+:host { display: block; }
+.btn-primary { background-color: #2E7D32 !important; color: #fff !important; }
+.btn-warning { background-color: #D97706 !important; color: #fff !important; }
+.btn-warning:hover:not([disabled]) { background-color: #B45309 !important; }

@@ -1,0 +1,125 @@
+<div class="page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Tareas</h1>
+      <p class="text-sm text-gray-600">Gestor de pendientes operativos de la granja</p>
+    </div>
+    <button mat-flat-button class="btn-primary" (click)="abrirCrear()">
+      <mat-icon>add</mat-icon>
+      Nueva tarea
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Estado</mat-label>
+        <mat-select [formControl]="estadoCtrl">
+          <mat-option value="">Todos</mat-option>
+          @for (op of estadoOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Prioridad</mat-label>
+        <mat-select [formControl]="prioridadCtrl">
+          <mat-option value="">Todas</mat-option>
+          @for (op of prioridadOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Categoría</mat-label>
+        <mat-select [formControl]="categoriaCtrl">
+          <mat-option value="">Todas</mat-option>
+          @for (op of categoriaOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <div class="flex items-center">
+        <mat-checkbox [formControl]="soloMiasCtrl">Solo mis tareas</mat-checkbox>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (items().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">checklist</mat-icon>
+        <p class="mt-4">No hay tareas</p>
+        <button mat-flat-button class="btn-primary mt-4" (click)="abrirCrear()">Crear la primera</button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items()" class="w-full">
+        <ng-container matColumnDef="titulo">
+          <th mat-header-cell *matHeaderCellDef>Título</th>
+          <td mat-cell *matCellDef="let t">
+            <div class="font-medium">{{ t.titulo }}</div>
+            @if (t.descripcion) { <div class="text-xs text-gray-500 truncate max-w-md">{{ t.descripcion }}</div> }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="categoria">
+          <th mat-header-cell *matHeaderCellDef class="w-36">Categoría</th>
+          <td mat-cell *matCellDef="let t">
+            <span class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">{{ categoriaLabel(t) }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="prioridad">
+          <th mat-header-cell *matHeaderCellDef class="w-24">Prioridad</th>
+          <td mat-cell *matCellDef="let t">
+            <span class="px-2 py-1 rounded text-xs font-medium" [class]="prioridadColor(t).bg + ' ' + prioridadColor(t).text">
+              {{ prioridadLabel(t) }}
+            </span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Estado</th>
+          <td mat-cell *matCellDef="let t">
+            <span class="px-2 py-1 rounded text-xs font-medium" [class]="estadoColor(t).bg + ' ' + estadoColor(t).text">
+              {{ estadoLabel(t) }}
+            </span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="vencimiento">
+          <th mat-header-cell *matHeaderCellDef class="w-36">Vencimiento</th>
+          <td mat-cell *matCellDef="let t" class="text-gray-700 text-sm">{{ t.fecha_vencimiento | date:'short' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="responsable">
+          <th mat-header-cell *matHeaderCellDef class="w-44">Responsable</th>
+          <td mat-cell *matCellDef="let t" class="text-gray-700 text-sm">{{ t.responsable_correo ?? '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="evidencia">
+          <th mat-header-cell *matHeaderCellDef class="w-24">Evidencia</th>
+          <td mat-cell *matCellDef="let t">
+            @if (t.requiere_evidencia) {
+              <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded text-xs">📷 Sí</span>
+            } @else { <span class="text-gray-400 text-xs">—</span> }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Acciones</th>
+          <td mat-cell *matCellDef="let t" class="text-right">
+            @if (esCerrable(t)) {
+              <button mat-icon-button (click)="abrirCerrar(t)" matTooltip="Cerrar tarea">
+                <mat-icon class="text-green-600">check_circle</mat-icon>
+              </button>
+            }
+            <button mat-icon-button (click)="abrirEditar(t)" matTooltip="Editar">
+              <mat-icon class="text-gray-600">edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="confirmarEliminar(t)" matTooltip="Eliminar">
+              <mat-icon class="text-red-600">delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

@@ -1,0 +1,48 @@
+<h2 mat-dialog-title class="text-green-700 flex items-center gap-2">
+  <mat-icon class="text-green-600">check_circle</mat-icon>
+  Cerrar tarea
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <div class="bg-gray-50 border border-gray-200 rounded p-3">
+      <p class="text-sm font-medium">{{ data.tarea.titulo }}</p>
+      @if (data.tarea.descripcion) {
+        <p class="text-xs text-gray-600 mt-1">{{ data.tarea.descripcion }}</p>
+      }
+    </div>
+
+    @if (data.tarea.requiere_evidencia) {
+      <div class="bg-amber-50 border border-amber-200 rounded p-3 text-sm text-amber-900">
+        📷 Esta tarea <strong>requiere evidencia</strong> fotográfica.
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Hora de ejecución</mat-label>
+      <input matInput type="time" formControlName="hora_ejecucion" required />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>{{ data.tarea.requiere_evidencia ? 'URL foto evidencia (requerida)' : 'URL foto evidencia (opcional)' }}</mat-label>
+      <input matInput formControlName="foto_evidencia_url" placeholder="https://..." />
+      <mat-hint>En esta versión se pega la URL manualmente</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Observaciones</mat-label>
+      <textarea matInput formControlName="observaciones" rows="2"></textarea>
+    </mat-form-field>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">{{ serverError() }}</div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+      @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else { Marcar completada }
+    </button>
+  </mat-dialog-actions>
+</form>

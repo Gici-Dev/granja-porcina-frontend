@@ -1,0 +1,60 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">Registrar entrada al botiquín</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <div class="bg-blue-50 border border-blue-200 rounded p-3 text-sm text-blue-900">
+      ℹ Al guardar, se suma al inventario y se actualiza el costo promedio del fármaco.
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Fármaco</mat-label>
+      <mat-select formControlName="farmaco" required>
+        @for (f of farmacos(); track f.id_farmaco) {
+          <mat-option [value]="f.id_farmaco">{{ f.codigo }} — {{ f.nombre_comercial }} ({{ f.unidad }})</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Cantidad</mat-label>
+        <input matInput type="number" step="0.01" min="0.01" formControlName="cantidad" required placeholder="100" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Costo unitario (₡)</mat-label>
+        <input matInput type="number" step="0.0001" min="0" formControlName="costo_unitario" required placeholder="2500" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Costo total (calculado)</mat-label>
+        <input matInput type="text" [value]="formatoCRC(costoTotal())" readonly />
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Lote del proveedor (opcional)</mat-label>
+        <input matInput formControlName="lote_proveedor" maxlength="40" placeholder="LP-2026-001" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Vencimiento (opcional)</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="fecha_vencimiento" />
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+    </div>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">{{ serverError() }}</div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="false" [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+      @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else { Registrar entrada }
+    </button>
+  </mat-dialog-actions>
+</form>

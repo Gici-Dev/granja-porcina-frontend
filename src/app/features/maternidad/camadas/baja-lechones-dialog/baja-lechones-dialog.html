@@ -1,0 +1,78 @@
+<h2 mat-dialog-title class="flex items-center gap-2 text-red-700">
+  <mat-icon class="text-red-600">remove_circle</mat-icon>
+  Baja de lechones — {{ data.camada.codigo }}
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-900">
+      Lechones actuales en la camada: <strong>{{ data.camada.lechones_actuales }}</strong>
+    </div>
+
+    <div class="flex gap-2">
+      <button mat-stroked-button type="button"
+              [class.btn-primary]="modo() === 'grupal'"
+              [class.text-white]="modo() === 'grupal'"
+              (click)="cambiarModo('grupal')">
+        Grupal (cantidad)
+      </button>
+      <button mat-stroked-button type="button"
+              [class.btn-primary]="modo() === 'individual'"
+              [class.text-white]="modo() === 'individual'"
+              (click)="cambiarModo('individual')">
+        Individual (un lechón)
+      </button>
+    </div>
+
+    @if (modo() === 'individual') {
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Lechón específico</mat-label>
+        <mat-select formControlName="lechon_id" required>
+          @for (l of lechonesVivos; track l.id_lechon) {
+            <mat-option [value]="l.id_lechon">
+              {{ l.identificador ?? 'Lechón #' + l.id_lechon }}
+              @if (l.sexo) { · {{ l.sexo }} }
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    } @else {
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Cantidad de lechones</mat-label>
+        <input matInput type="number" min="1" [max]="data.camada.lechones_actuales" formControlName="cantidad" required />
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Causa de baja</mat-label>
+      <mat-select formControlName="id_causa_baja" required>
+        @for (c of causas(); track c.id_causa) {
+          <mat-option [value]="c.id_causa">{{ c.codigo }} — {{ c.descripcion }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Fecha</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="fecha" required />
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Observaciones</mat-label>
+      <textarea matInput formControlName="observaciones" rows="2"></textarea>
+    </mat-form-field>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">{{ serverError() }}</div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="false" [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" class="btn-warning" [disabled]="form.invalid || saving()">
+      @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else { Confirmar baja }
+    </button>
+  </mat-dialog-actions>
+</form>

@@ -1,0 +1,53 @@
+<aside
+  class="sidebar bg-white border-r border-gray-200 overflow-hidden flex-shrink-0 transition-all duration-300"
+  [class.w-64]="open"
+  [class.w-0]="!open"
+>
+  <nav class="p-4 space-y-1 overflow-y-auto sidebar-nav">
+    @for (item of navItems(); track item.path) {
+      @if (item.children?.length) {
+        <div>
+          <button
+            type="button"
+            (click)="toggle(item.name)"
+            class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors text-gray-700 hover:bg-gray-100"
+          >
+            <div class="flex items-center gap-3">
+              <lucide-icon [img]="item.icon" class="w-5 h-5"></lucide-icon>
+              <span>{{ item.name }}</span>
+            </div>
+            <lucide-icon
+              [img]="chevronIcon"
+              class="w-4 h-4 transition-transform"
+              [class.rotate-180]="isExpanded(item.name)"
+            ></lucide-icon>
+          </button>
+
+          @if (isExpanded(item.name)) {
+            <div class="ml-4 mt-1 space-y-1">
+              @for (child of item.children; track child.path) {
+                <a
+                  [routerLink]="child.path"
+                  routerLinkActive="bg-[#e8f5e9] text-[#2E7D32]"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                  class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors text-gray-600 hover:bg-gray-100"
+                >
+                  <span>{{ child.name }}</span>
+                </a>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="bg-[#e8f5e9] text-[#2E7D32]"
+          class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors text-gray-700 hover:bg-gray-100"
+        >
+          <lucide-icon [img]="item.icon" class="w-5 h-5"></lucide-icon>
+          <span>{{ item.name }}</span>
+        </a>
+      }
+    }
+  </nav>
+</aside>

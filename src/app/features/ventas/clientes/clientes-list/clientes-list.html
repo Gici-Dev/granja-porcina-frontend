@@ -1,0 +1,109 @@
+<div class="clientes-page p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl text-[#2E7D32] font-medium">Clientes</h1>
+      <p class="text-sm text-gray-600">Compradores: mataderos, intermediarios y consumidores finales</p>
+    </div>
+    <button mat-flat-button class="btn-primary" (click)="abrirCrear()">
+      <mat-icon>add</mat-icon>
+      Nuevo cliente
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-4 mb-4">
+    <mat-form-field appearance="outline" class="w-full md:w-96">
+      <mat-label>Buscar por código, nombre, identificación o correo</mat-label>
+      <input matInput [formControl]="searchCtrl" placeholder="Matadero del Sur..." />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center p-12">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+    } @else if (clientes().length === 0) {
+      <div class="text-center p-12 text-gray-500">
+        <mat-icon class="text-5xl text-gray-300">inbox</mat-icon>
+        <p class="mt-4">No hay clientes registrados</p>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="clientes()" class="w-full">
+        <ng-container matColumnDef="codigo">
+          <th mat-header-cell *matHeaderCellDef class="w-32">Código</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 bg-[#e8f5e9] text-[#2E7D32] rounded text-xs font-medium">
+              {{ c.codigo }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef>Nombre</th>
+          <td mat-cell *matCellDef="let c">{{ c.nombre }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef class="w-44">Tipo</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">
+              {{ etiquetaTipo(c) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="contacto">
+          <th mat-header-cell *matHeaderCellDef>Contacto</th>
+          <td mat-cell *matCellDef="let c" class="text-gray-700 text-sm">
+            @if (c.telefono) {
+              <div class="flex items-center gap-1">
+                <mat-icon class="text-base text-gray-400">phone</mat-icon>
+                {{ c.telefono }}
+              </div>
+            }
+            @if (c.correo) {
+              <div class="flex items-center gap-1">
+                <mat-icon class="text-base text-gray-400">mail</mat-icon>
+                {{ c.correo }}
+              </div>
+            }
+            @if (!c.telefono && !c.correo) {
+              <span class="text-gray-400">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef class="w-28">Estado</th>
+          <td mat-cell *matCellDef="let c">
+            @if (c.activo) {
+              <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-medium">
+                Activo
+              </span>
+            } @else {
+              <span class="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs">
+                Inactivo
+              </span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="w-32 text-right">Acciones</th>
+          <td mat-cell *matCellDef="let c" class="text-right">
+            <button mat-icon-button (click)="abrirEditar(c)" matTooltip="Editar">
+              <mat-icon class="text-gray-600">edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="confirmarEliminar(c)" matTooltip="Eliminar">
+              <mat-icon class="text-red-600">delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+    }
+  </div>
+</div>

@@ -1,0 +1,99 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">
+  {{ esEditar ? 'Editar ciclo' : 'Nuevo ciclo reproductivo' }}
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <div class="bg-pink-50 border border-pink-200 rounded p-3 text-sm text-pink-900">
+      ℹ La <strong>FPP (Fecha Probable de Parto)</strong> se calcula automáticamente: fecha de servicio + 114 días.
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Cerda</mat-label>
+      <mat-select formControlName="cerda" required>
+        @for (c of cerdas(); track c.id_cerda) {
+          <mat-option [value]="c.id_cerda">{{ c.chapeta }} — {{ c.estado_reproductivo }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha de celo (opcional)</mat-label>
+        <input matInput [matDatepicker]="pickerCelo" formControlName="fecha_celo" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerCelo"></mat-datepicker-toggle>
+        <mat-datepicker #pickerCelo></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Método de detección</mat-label>
+        <mat-select formControlName="metodo_deteccion">
+          <mat-option [value]="null">No registrado</mat-option>
+          @for (op of metodoDeteccionOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha de servicio</mat-label>
+        <input matInput [matDatepicker]="pickerServ" formControlName="fecha_servicio" required />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerServ"></mat-datepicker-toggle>
+        <mat-datepicker #pickerServ></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Método de servicio</mat-label>
+        <mat-select formControlName="metodo_servicio" required>
+          @for (op of metodoServicioOpciones; track op.value) {
+            <mat-option [value]="op.value">{{ op.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Semental (opcional)</mat-label>
+        <mat-select formControlName="semental">
+          <mat-option [value]="null">Sin definir</mat-option>
+          @for (s of sementales(); track s.id_semental) {
+            <mat-option [value]="s.id_semental">{{ s.chapeta }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Dosis aplicadas</mat-label>
+        <input matInput type="number" min="1" formControlName="dosis_aplicadas" placeholder="2" />
+      </mat-form-field>
+    </div>
+
+    @if (esEditar && data.ciclo) {
+      <div class="bg-blue-50 border border-blue-200 rounded p-3 text-sm text-blue-900">
+        ℹ <strong>Estado actual del ciclo:</strong> {{ data.ciclo.estado }}.
+        Cambia automáticamente al registrar confirmaciones, partos, abortos o reabsorciones.
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Observaciones</mat-label>
+      <textarea matInput formControlName="observaciones" rows="2"></textarea>
+    </mat-form-field>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">{{ serverError() }}</div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+      @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else {
+        {{ esEditar ? 'Guardar cambios' : 'Crear ciclo' }}
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

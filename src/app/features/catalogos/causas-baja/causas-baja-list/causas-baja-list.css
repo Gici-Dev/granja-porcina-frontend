@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+.causas-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.btn-primary {
+  background-color: #2E7D32 !important;
+  color: #ffffff !important;
+}
+
+.btn-primary:hover {
+  background-color: #1B5E20 !important;
+}

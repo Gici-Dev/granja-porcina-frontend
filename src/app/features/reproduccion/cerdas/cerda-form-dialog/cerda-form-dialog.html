@@ -1,0 +1,73 @@
+<h2 mat-dialog-title class="text-[#2E7D32]">
+  {{ esEditar ? 'Editar cerda' : 'Nueva cerda' }}
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Chapeta / arete</mat-label>
+        <input matInput formControlName="chapeta" maxlength="40" required placeholder="CER-001" />
+        @if (form.controls.chapeta.hasError('required') && form.controls.chapeta.touched) {
+          <mat-error>Requerido</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Raza</mat-label>
+        <mat-select formControlName="raza_id">
+          <mat-option [value]="null">Sin definir</mat-option>
+          @for (r of razas(); track r.id_raza) {
+            <mat-option [value]="r.id_raza">{{ r.codigo }} — {{ r.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Fecha de nacimiento</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="fecha_nacimiento" required />
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+      @if (form.controls.fecha_nacimiento.hasError('required') && form.controls.fecha_nacimiento.touched) {
+        <mat-error>Requerida</mat-error>
+      }
+    </mat-form-field>
+
+    @if (esEditar && data.cerda) {
+      <div class="bg-blue-50 border border-blue-200 rounded p-3 text-sm text-blue-900">
+        ℹ <strong>Estado reproductivo actual:</strong> {{ data.cerda.estado_reproductivo }}.
+        El sistema lo cambia automáticamente al registrar ciclos, confirmaciones, partos o bajas.
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Procedencia (opcional)</mat-label>
+      <input matInput formControlName="procedencia" maxlength="150" placeholder="Finca XYZ, nacida en granja..." />
+    </mat-form-field>
+
+    <mat-checkbox formControlName="es_reemplazo">
+      Es cerda de reemplazo (cría joven que va a sustituir a una hembra del plantel)
+    </mat-checkbox>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Observaciones (opcional)</mat-label>
+      <textarea matInput formControlName="observaciones" rows="3"></textarea>
+    </mat-form-field>
+
+    @if (serverError()) {
+      <div class="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-800">
+        {{ serverError() }}
+      </div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null" [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+      @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else {
+        {{ esEditar ? 'Guardar cambios' : 'Crear cerda' }}
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

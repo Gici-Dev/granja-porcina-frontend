@@ -1,17 +1,39 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
-# Compiled output
+# ===========================================
+# Compiled output (NO se sube — se genera)
+# ===========================================
 /dist
 /tmp
 /out-tsc
 /bazel-out
+*.tgz
 
-# Node
+# ===========================================
+# Node (NUNCA subir node_modules — son ~500 MB)
+# ===========================================
 /node_modules
 npm-debug.log
 yarn-error.log
+yarn-debug.log*
+pnpm-debug.log*
+package-lock.json.backup
 
-# IDEs and editors
+# ===========================================
+# Angular
+# ===========================================
+/.angular
+/.angular/cache
+.sass-cache/
+/connect.lock
+/coverage
+/libpeerconnection.log
+testem.log
+/typings
+
+# ===========================================
+# IDEs y editores
+# ===========================================
 .idea/
 .project
 .classpath
@@ -28,15 +50,40 @@ yarn-error.log
 !.vscode/extensions.json
 .history/*
 
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
+# ===========================================
+# Variables de entorno (SENSIBLES — nunca subir)
+# ===========================================
+.env
+.env.local
+.env.*.local
+.env.production
+*.pem
 
-# System files
+# ===========================================
+# Archivos del sistema
+# ===========================================
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# ===========================================
+# Logs
+# ===========================================
+logs
+*.log
+
+# ===========================================
+# Coverage / Tests
+# ===========================================
+/coverage
+*.lcov
+.nyc_output
+
+# ===========================================
+# Archivos temporales personales
+# ===========================================
+TODO.md
+NOTAS.md
+.backup
+*.bak
+*.tmp
